@@ -18,9 +18,15 @@ from .graph import Steps, Workflow, build_graph
 from .human import parse_answers, parse_review
 from .state import (
     Attempt,
+    BatchResult,
+    Compensation,
+    Demand,
+    Frequency,
     HiringRequest,
     JobsQuery,
     Market,
+    MarketMetrics,
+    PayObservation,
     PlanReview,
     Posting,
     Question,
@@ -29,6 +35,8 @@ from .state import (
     RetrievalStats,
     RunPolicy,
     SearchPlan,
+    SkillMatch,
+    Skills,
     Status,
 )
 
@@ -53,6 +61,9 @@ class Turn(Record):
     unique_records: int
     notes: list[str]
     country: Market | None = Field(default=None, exclude_if=lambda v: v is None)
+    analysis_requested: bool = Field(default=False, exclude_if=lambda v: not v)
+    metrics: MarketMetrics | None = Field(default=None, exclude_if=lambda v: v is None)
+    batches: dict[str, BatchResult] = Field(default_factory=dict, exclude_if=lambda v: not v)
     listings: list[Posting] | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
@@ -82,6 +93,9 @@ def view(thread_id: str, snapshot: StateSnapshot) -> Turn:
         unique_records=len(state["postings"]),
         notes=state["notes"],
         country=state["policy"].country,
+        analysis_requested=state["policy"].analyse,
+        metrics=state["metrics"],
+        batches=state["batches"],
         listings=list(state["postings"].values()) if state["policy"].country else None,
     )
 
@@ -108,6 +122,14 @@ class Sessions:
                 Attempt,
                 Posting,
                 RetrievalStats,
+                MarketMetrics,
+                BatchResult,
+                Demand,
+                Compensation,
+                PayObservation,
+                Skills,
+                SkillMatch,
+                Frequency,
             ]
         )
         # The file lock covers separate CLI processes using this same database.

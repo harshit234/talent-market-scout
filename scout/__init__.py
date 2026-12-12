@@ -1,1 +1,1 @@
-"""Talent Market Scout. Sprint 1 supplies a bounded workflow and offline examples."""
+"""Talent Market Scout. A bounded workflow for evidence-backed hiring research."""

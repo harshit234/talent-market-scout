@@ -1,14 +1,17 @@
 """Compile the workflow independently of the provider or user interface."""
 
 from dataclasses import dataclass
+from threading import BoundedSemaphore
 from typing import Any, Protocol
 
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
-from langgraph.types import interrupt
+from langgraph.types import Send, interrupt
 
 from .human import parse_answers, parse_review
+from .metrics import aggregate, timestamp
+from .pay import MARKET_CURRENCY
 from .routing import (
     MAX_EXPANSIONS,
     after_ask,
@@ -18,6 +21,7 @@ from .routing import (
     after_scope,
     unused_queries,
 )
+from .skills import Work, extract, partition
 from .state import (
     Attempt,
     FetchResult,
@@ -51,6 +55,7 @@ class Steps(Protocol):
     def answer(self, questions: tuple[Question, ...], index: int) -> ReplySet | None: ...
     def queries(self, request: HiringRequest, days: int) -> tuple[JobsQuery, ...]: ...
     def review(self, plan: SearchPlan) -> PlanReview | None: ...
+    def extract_skills(self, payload: str, repair: bool) -> object: ...
     def market(self) -> Market | None: ...
     def choose(
         self, options: tuple[JobsQuery, ...], previous: tuple[Attempt, ...]
@@ -193,6 +198,66 @@ def build_graph(
             message = "No unused query remains and the sample is below target."
         return {"status": "partial_evidence", "notes": [*state["notes"], message]}
 
+    def ready(state: ScoutState) -> Update:
+        if state["policy"].analyse:
+            return {"status": "ready_for_analysis"}
+        return Finish("ready_for_analysis", "Target met. Analysis is pending.")(state)
+
+    def dispatch(state: ScoutState) -> list[Send] | str:
+        if not state["policy"].analyse:
+            return END
+        return [
+            Send("extract_skills", chunk) for chunk in partition(state["postings"].values())
+        ]
+
+    slots = BoundedSemaphore(2)
+
+    def extract_skills(state: Work) -> Update:
+        with slots:
+            batch = extract(state, steps.extract_skills)
+        return {"batches": {state["key"]: batch}}
+
+    def merge_metrics(state: ScoutState) -> Update:
+        times = [
+            dt for a in state["attempts"] if a.stats and (dt := timestamp(a.stats.fetched_at))
+        ]
+        # The offline analysis fixture is denominated in USD.
+        currency = MARKET_CURRENCY[state["policy"].country or "us"]
+        partial = state["status"] == "partial_evidence"
+        metrics = aggregate(
+            state["postings"],
+            state["batches"],
+            currency=currency,
+            as_of=max(times, default=None),
+            partial=partial,
+        )
+        notes = list(state["notes"])
+        if metrics.skills.failed_ids:
+            notes.append(
+                f"Skill extraction failed for {len(metrics.skills.failed_ids)} ads. "
+                "Demand and compensation retain all eligible records."
+            )
+        incomplete = partial or bool(metrics.skills.failed_ids)
+        rejected = sum(b.rejected for b in state["batches"].values())
+        if rejected:
+            notes.append(f"Discarded {rejected} skill mentions without matching text.")
+        clipped = sum(len(b.truncated_ids) for b in state["batches"].values())
+        if clipped:
+            notes.append(f"Used shortened text for skill extraction on {clipped} ads.")
+        if not metrics.pay.comparable_ids:
+            notes.append("No comparable advertised salaries. Pay percentiles are unavailable.")
+        elif len(metrics.pay.comparable_ids) < 5:
+            notes.append("Fewer than five comparable ads. Treat pay as descriptive only.")
+        if any(o.hours_assumed for o in metrics.pay.observations):
+            notes.append("Used 2,080 hours/year for full-time hourly ads without stated hours.")
+        if not times:
+            notes.append("No valid retrieval time. Recency is unavailable.")
+        return {
+            "status": "partial_analysis" if incomplete else "analysed",
+            "metrics": metrics,
+            "notes": notes,
+        }
+
     builder = StateGraph(ScoutState, input_schema=ScoutInput)
     builder.add_node("intake", intake, input_schema=ScoutInput)
     builder.add_node("scope", scope)
@@ -213,17 +278,21 @@ def build_graph(
     builder.add_conditional_edges("fetch", after_fetch)
     builder.add_edge("broaden", "choose_query")
 
-    # The two analysis destinations are handoffs only until Sprint 4.
     exits = {
         "needs_input": Finish("needs_input", "Resolve the request or plan before searching."),
         "cancelled": Finish("cancelled", "The plan was cancelled before fetching."),
         "source_failed": Finish("source_failed", "The source failed without usable evidence."),
         "no_results": Finish("no_results", "No matches in the permitted searches."),
-        "analyse": Finish("ready_for_analysis", "Target met. Analysis is pending."),
     }
     for name, node in exits.items():
         builder.add_node(name, node)
         builder.add_edge(name, END)
     builder.add_node("analyse_partial", partial)
-    builder.add_edge("analyse_partial", END)
+    builder.add_node("analyse", ready)
+    builder.add_node("extract_skills", extract_skills, input_schema=Work)
+    builder.add_node("merge_metrics", merge_metrics)
+    for origin in ("analyse", "analyse_partial"):
+        builder.add_conditional_edges(origin, dispatch, ["extract_skills", END])
+    builder.add_edge("extract_skills", "merge_metrics")
+    builder.add_edge("merge_metrics", END)
     return builder.compile(checkpointer=checkpointer)

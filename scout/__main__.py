@@ -5,9 +5,19 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .graph import build_graph
-from .interactive import session_command
-from .offline import OfflineSteps, sample
-from .state import Attempt, PlanReview, Record, ReplySet, RunPolicy, Status
+from .interactive import display_metrics, session_command
+from .offline import OfflineSteps, analysis_fixture, sample
+from .state import (
+    Attempt,
+    BatchResult,
+    MarketMetrics,
+    PlanReview,
+    Posting,
+    Record,
+    ReplySet,
+    RunPolicy,
+    Status,
+)
 
 
 @dataclass(frozen=True)
@@ -69,6 +79,9 @@ class DemoReport(Record):
     searches: list[Attempt]
     unique_fixture_ids: int
     notes: list[str]
+    metrics: MarketMetrics | None = None
+    batches: dict[str, BatchResult] | None = None
+    listings: list[Posting] | None = None
 
 
 def run_demo(demo: Demo) -> DemoReport:
@@ -94,11 +107,19 @@ def run_demo(demo: Demo) -> DemoReport:
         searches=state["attempts"],
         unique_fixture_ids=len(state["postings"]),
         notes=state["notes"],
+        metrics=state["metrics"],
+        batches=state["batches"] if state["metrics"] else None,
+        listings=list(state["postings"].values()) if state["metrics"] else None,
     )
 
 
 def main() -> None:
     scenarios = demos()
+    scenarios["analysis"] = Demo(
+        "Data Analyst, Austin, Texas",
+        OfflineSteps(results=(analysis_fixture(),)),
+        RunPolicy(analyse=True, target=10),
+    )
     parser = argparse.ArgumentParser(
         prog="talent-scout",
         description="Offline by default. Opt in to Gemini and Adzuna with --live.",
@@ -128,7 +149,15 @@ def main() -> None:
     parser.add_argument("--interrupt-id", help="Pending ID for a noninteractive reply.")
     parser.add_argument("--reply", help="JSON object for the pending prompt.")
     parser.add_argument("--json", action="store_true", help="Print a machine-readable trace.")
+    parser.add_argument(
+        "--analyse",
+        "--analyze",
+        action="store_true",
+        help="Analyse a new live sample, sending titles and snippets to Gemini.",
+    )
     args = parser.parse_args()
+    if args.analyse and (not args.live or args.request is None):
+        parser.error("--analyse requires a new --live --request. Use --demo analysis offline.")
     if args.live != (args.country is not None):
         parser.error("use --live and --country together")
     if args.live and args.request is None and args.resume is None:
@@ -158,7 +187,10 @@ def main() -> None:
         print(report.model_dump_json(indent=2, exclude_none=True))
         return
 
-    print("OFFLINE DEMO | Synthetic IDs only. No live job search or market brief.")
+    if report.metrics:
+        print("OFFLINE ANALYSIS | Synthetic listings. No network calls.")
+    else:
+        print("OFFLINE DEMO | Synthetic IDs only. No live job search or market brief.")
     print(f"Request    {report.request}")
     print("Nodes      " + " -> ".join(report.trace))
     for question in report.questions:
@@ -172,6 +204,8 @@ def main() -> None:
             f"{attempt.received} received | {attempt.added} new"
         )
     print(f"Result     {report.status} | {report.unique_fixture_ids} unique fixture IDs")
+    if report.metrics:
+        display_metrics(report.metrics)
     for note in report.notes:
         print(f"Note       {note}")
 

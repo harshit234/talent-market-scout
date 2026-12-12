@@ -11,9 +11,36 @@ from filelock import Timeout
 from .graph import Steps
 from .offline import OfflineSteps, sample
 from .sessions import SessionError, Sessions, Turn
-from .state import RunPolicy
+from .state import Frequency, MarketMetrics, RunPolicy
 
 DEFAULT_DB = Path(".scout/checkpoints.sqlite")
+
+
+def display_metrics(metrics: MarketMetrics) -> None:
+    def ranking(items: list[Frequency]) -> str:
+        return ", ".join(f"{item.name} ({item.count})" for item in items[:5]) or "Unavailable"
+
+    demand, pay, skills = metrics.demand, metrics.pay, metrics.skills
+    recent = (
+        "Unavailable"
+        if demand.recent_pct is None
+        else (
+            f"{len(demand.recent_ids)}/{len(demand.dated_ids)} dated ({demand.recent_pct:g}%)"
+        )
+    )
+    print(f"Last 7d    {recent}")
+    print(f"Employers  {ranking(demand.employers)}")
+    print(
+        f"Pay        {len(pay.disclosed_ids)}/{demand.count} disclosed "
+        f"({pay.disclosure_pct:g}%), {len(pay.comparable_ids)} comparable"
+    )
+    if pay.median is not None and pay.p25 is not None and pay.p75 is not None:
+        print(
+            f"Annual     {pay.currency} median {pay.median:,.2f} | "
+            f"middle 50% {pay.p25:,.2f} to {pay.p75:,.2f}"
+        )
+    print(f"Skills     {ranking(skills.ranking)}")
+    print(f"Coverage   {len(skills.reviewed_ids)}/{demand.count} ads reviewed for skills")
 
 
 def display(turn: Turn) -> None:
@@ -48,6 +75,10 @@ def display(turn: Turn) -> None:
             f"Searches   {len(turn.searches)} simulated | "
             f"{turn.unique_records} unique fixture IDs"
         )
+    if turn.metrics:
+        display_metrics(turn.metrics)
+    elif turn.analysis_requested and turn.interrupt_id:
+        print("Analysis   Gemini will receive listing titles and description excerpts.")
     for note in turn.notes:
         print(f"Note       {note}")
 
@@ -129,7 +160,8 @@ def session_command(parser: argparse.ArgumentParser, args: argparse.Namespace) -
             sessions = Sessions(database, steps)
             if args.request is not None:
                 turn = sessions.start(
-                    args.request, policy=RunPolicy(review_required=args.review)
+                    args.request,
+                    policy=RunPolicy(review_required=args.review, analyse=args.analyse),
                 )
             elif supplied:
                 payload = json.loads(args.reply)
