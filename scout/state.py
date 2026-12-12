@@ -18,6 +18,8 @@ Status = Literal[
     "no_results",
     "ready_for_analysis",
     "partial_evidence",
+    "analysed",
+    "partial_analysis",
 ]
 
 
@@ -26,6 +28,7 @@ class Record(BaseModel):
 
 
 class RunPolicy(Record):
+    analyse: bool = False
     country: Market | None = None
     target: PositiveInt = 50
     review_required: bool = False
@@ -119,6 +122,10 @@ class Posting(Record):
     salary_min: float | None = None
     salary_max: float | None = None
     salary_is_predicted: bool | None = None
+    salary_currency: Text | None = Field(default=None, exclude_if=lambda v: v is None)
+    salary_period: Text | None = Field(default=None, exclude_if=lambda v: v is None)
+    contract_time: Text | None = Field(default=None, exclude_if=lambda v: v is None)
+    weekly_hours: float | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 StopReason = Literal["exhausted", "target", "page_limit", "error"]
@@ -151,8 +158,89 @@ class Attempt(Record):
     error: Text | None
 
 
+class SkillMatch(Record):
+    source_id: Text
+    skill: Text
+    field: Literal["title", "description"]
+    start: int
+    quote: Text
+
+
 class BatchResult(Record):
-    posting_ids: tuple[Text, ...]
+    posting_ids: list[Text]
+    matches: list[SkillMatch]
+    attempts: int
+    truncated_ids: list[Text]
+    rejected: int = 0
+    error: Literal["provider_error", "invalid_output"] | None = None
+
+
+def merge_batches(
+    left: dict[str, BatchResult], right: dict[str, BatchResult]
+) -> dict[str, BatchResult]:
+    """The same checkpoint can replay. Never double-count or silently overwrite it."""
+    for key in left.keys() & right.keys():
+        if left[key] != right[key]:
+            raise ValueError(f"Conflicting result for batch {key}")
+    return dict(sorted((left | right).items()))
+
+
+class Frequency(Record):
+    name: Text
+    count: PositiveInt
+    posting_ids: list[Text]
+
+
+class Demand(Record):
+    count: PositiveInt
+    posting_ids: list[Text]
+    as_of: str | None
+    dated_ids: list[Text]
+    recent_ids: list[Text]
+    recent_pct: float | None
+    employers: list[Frequency]
+    unidentified_employer_ids: list[Text]
+
+
+class PayObservation(Record):
+    source_id: Text
+    disclosed: bool
+    exclusion: str | None = None
+    quote: str | None = None
+    currency: str | None = None
+    period: str | None = None
+    minimum: float | None = None
+    maximum: float | None = None
+    multiplier: float | None = None
+    hours_assumed: bool = False
+    annual_midpoint: float | None = None
+
+
+class Compensation(Record):
+    currency: Text
+    period: Literal["annual"] = "annual"
+    disclosed_ids: list[Text]
+    disclosure_pct: float
+    comparable_ids: list[Text]
+    comparable_pct: float
+    p25: float | None
+    median: float | None
+    p75: float | None
+    observations: list[PayObservation]
+
+
+class Skills(Record):
+    reviewed_ids: list[Text]
+    failed_ids: list[Text]
+    coverage_pct: float
+    ranking: list[Frequency]
+
+
+class MarketMetrics(Record):
+    retrieval_partial: bool
+    demand: Demand
+    pay: Compensation
+    skills: Skills
 
 
 class ScoutInput(TypedDict):
@@ -175,9 +263,8 @@ class ScoutState(ScoutInput):
     postings: dict[str, Posting]
     notes: list[str]
     status: Status
-    # Only the analytics and brief sprints will populate these fields.
-    batches: dict[str, BatchResult]
-    metrics: None
+    batches: Annotated[dict[str, BatchResult], merge_batches]
+    metrics: MarketMetrics | None
     brief: None
 
 

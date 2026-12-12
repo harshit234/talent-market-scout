@@ -149,6 +149,10 @@ def parse_posting(raw: Any) -> Posting | None:
         salary_min=low,
         salary_max=high,
         salary_is_predicted=predicted,
+        salary_currency=clean(raw.get("salary_currency")) or clean(raw.get("currency")) or None,
+        salary_period=clean(raw.get("salary_period")) or None,
+        contract_time=clean(raw.get("contract_time")) or None,
+        weekly_hours=number(raw.get("weekly_hours")),
     )
 
 
