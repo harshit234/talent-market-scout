@@ -2,8 +2,10 @@
 
 import argparse
 from dataclasses import dataclass
+from pathlib import Path
 
 from .graph import build_graph
+from .interactive import session_command
 from .offline import OfflineSteps, sample
 from .state import Attempt, PlanReview, Record, ReplySet, RunPolicy, Status
 
@@ -98,12 +100,34 @@ def run_demo(demo: Demo) -> DemoReport:
 def main() -> None:
     scenarios = demos()
     parser = argparse.ArgumentParser(
-        description="Trace an offline Talent Market Scout scenario."
+        prog="talent-scout",
+        description="Talent Market Scout | Checkpointed human input with offline job fixtures.",
     )
-    parser.add_argument("--demo", choices=scenarios, default="clear")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--demo", choices=scenarios, help="Run a scripted demo (default: clear).")
+    mode.add_argument(
+        "--request", metavar="TEXT", help='Start a request such as "Engineer, Texas".'
+    )
+    mode.add_argument("--resume", metavar="THREAD", help="Continue a saved conversation.")
+    mode.add_argument("--show", metavar="THREAD", help="Read a thread without resuming.")
+    parser.add_argument(
+        "--review", action="store_true", help="Require plan approval before search."
+    )
+    parser.add_argument(
+        "--db", type=Path, help="SQLite file (default .scout/checkpoints.sqlite)."
+    )
+    parser.add_argument("--interrupt-id", help="Pending ID for a noninteractive reply.")
+    parser.add_argument("--reply", help="JSON object for the pending prompt.")
     parser.add_argument("--json", action="store_true", help="Print a machine-readable trace.")
     args = parser.parse_args()
-    report = run_demo(scenarios[args.demo])
+    if any(value is not None for value in (args.request, args.resume, args.show)):
+        session_command(parser, args)
+        return
+    if args.review or any(
+        value is not None for value in (args.db, args.reply, args.interrupt_id)
+    ):
+        parser.error("session options require --request, --resume or --show")
+    report = run_demo(scenarios[args.demo or "clear"])
     if args.json:
         print(report.model_dump_json(indent=2, exclude_none=True))
         return
