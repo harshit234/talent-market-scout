@@ -2,15 +2,15 @@
 
 Talent Market Scout will help a hiring manager compare job demand, advertised pay, requested skills and hiring difficulty using traceable job postings.
 
-**Sprint 2 is ready for review.** Start a hiring request, answer clarifying questions, close the terminal and resume later. You can also approve, edit or cancel the search plan before any search runs.
+**Sprint 3 is ready for review.** The CLI can now collect job ads through a Gemini-bound LangChain tool and Adzuna. LangGraph enforces the search plan, approval step, retry limits and stopping conditions. Each accepted ad links back to the search that found it.
 
-The pauses and SQLite checkpoints are real. All search results use synthetic IDs. No provider credentials are needed and no market estimates are produced.
+**Offline verification only.** All 172 tests passed with simulated provider responses. No paid calls were made. Live credentials, account access and real listings still need a local check. The default commands use synthetic IDs. Market calculations and the brief come in later sprints.
 
-[Review Sprint 2](docs/sprints/02/README.md) · [Follow a saved conversation](docs/sprints/02/trace.json) · [Sprint 1 tests and design](docs/sprints/01/README.md) · [Architecture](docs/sprints/00/Talent_Market_Scout_Sprint_0.pdf)
+[Review Sprint 3](docs/sprints/03/README.md) · [Inspect the simulated retrieval trace](docs/sprints/03/trace.json) · [Sprint 2](docs/sprints/02/README.md) · [Sprint 1](docs/sprints/01/README.md) · [Architecture](docs/sprints/00/Talent_Market_Scout_Sprint_0.pdf)
 
 ## Run the offline demo
 
-Use Python 3.12. Clone the repository and enter the project folder. If you already have Sprint 1, pull the latest changes and reinstall the updated dependencies.
+Use Python 3.12. Clone the repository and enter the project folder. For an existing checkout, run `git pull --ff-only` and reinstall the updated dependencies.
 
 ```shell
 git clone https://github.com/harshit234/talent-market-scout.git
@@ -36,7 +36,7 @@ python -m scout --request "Engineer, Texas" --review
 python -m pytest -q
 ```
 
-### Try a real pause
+### Pause and resume an offline request
 
 1. For the role, enter `Software Engineer`. For location, enter `Austin, Texas`.
 2. Check that the proposed plan shows **zero searches**. Type `:pause` at the approval prompt. The CLI prints the resume command.
@@ -45,7 +45,18 @@ python -m pytest -q
 
 Use `python -m scout --show THREAD_ID --json` to inspect the saved questions, answers, plan and search history. Each request gets a fresh thread ID. The optional `--review` flag defaults to off. Without it, a clear request such as `python -m scout --request "Data Analyst, Bangalore"` goes straight through.
 
-The local database defaults to `.scout/checkpoints.sqlite`. It contains the text you enter. Use example data and keep the database private. The [review guide](docs/sprints/02/README.md) explains the JSON interface, concurrency limits and restart tests.
+The local database defaults to `.scout/checkpoints.sqlite`. It contains the text you enter and any retrieved listings. Use example data and keep the database private. The [review guide](docs/sprints/02/README.md) explains the JSON interface, concurrency limits and restart tests.
+
+## Opt in to live retrieval
+
+Use the [setup and review guide](docs/sprints/03/README.md#run-a-live-check-on-your-machine) to configure the three credentials in a private local `.env`. The [template](.env.example) contains empty credential fields. The first command checks presence only. The second creates a plan and waits for your decision before contacting Gemini and Adzuna.
+
+```shell
+python -m scout --check-config
+python -m scout --live --country in --request "Data Analyst, Bangalore" --review
+```
+
+Use `in` for India, `us` for the United States or `gb` for the United Kingdom. Keep the original `--live --country` flags when resuming. To inspect a completed run without credentials, use `python -m scout --show THREAD_ID --json`. The `searches[].added_ids` values link to `listings[].source_id`. A partial sample or failed call is labelled explicitly.
 
 ## Reproduce the scripted scenarios
 
@@ -82,7 +93,10 @@ flowchart TD
     H -->|Wait for valid reply| R[Plan review pause]
     R -->|Resume| H
     H -->|Allowed| J[Choose unused query]
-    J --> K[Fetch and merge IDs]
+    J --> U{Valid call?}
+    U -->|Yes| K[Fetch and deduplicate]
+    U -->|Failure with earlier ads| O
+    U -->|Failure without ads| Q
     K --> L{Evaluate evidence}
     L -->|Thin sample and expansion allowed| M[Broaden]
     M --> J
@@ -96,7 +110,7 @@ The [47 original cases](docs/sprints/00/Sprint_0_Routing_Cases.csv) drive [tests
 
 ## Current limits
 
-The parser expects `role, location` and recognises a small set of ambiguous phrases. The single-machine CLI serialises writes to one SQLite database. Anyone with access to the database can read its threads. Live listings, model-driven tool selection, analysis and brief generation are future stages.
+The parser expects `role, location` and recognises a small set of ambiguous phrases. The single-machine CLI serialises writes to one SQLite database. Anyone with access to the database can read its threads. The small title and location dictionaries can miss valid matches. The live path has only been exercised with offline responses. The CLI currently stops at the evidence handoff.
 
 ## Delivery plan
 
@@ -104,8 +118,8 @@ The parser expects `role, location` and recognises a small set of ambiguous phra
 | --- | --- | --- |
 | 0 | Architecture, state schema and routing decisions | Approved |
 | 1 | Compiled StateGraph, typed state and offline routing tests | Approved |
-| 2 | Clarification, checkpointed resume and optional plan review | In review |
-| 3 | Model-bound jobs tool, relevance filtering, deduplication and bounded retries | Planned |
+| 2 | Clarification, checkpointed resume and optional plan review | Approved |
+| 3 | Model-bound jobs tool, relevance filtering, deduplication and bounded retries | In review |
 | 4 | Batch analysis, pay normalization, skill counts and demand metrics | Planned |
 | 5 | Validated brief, evidence links, confidence labels and outlook | Planned |
 | 6 | Web interface, human input and report downloads | Planned |
