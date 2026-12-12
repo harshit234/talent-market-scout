@@ -22,12 +22,10 @@ def after_review(state: ScoutState) -> Literal["choose_query", "cancelled", "nee
     if not state["policy"].review_required:
         return "choose_query"
     review = state["review"]
-    if review is None:
+    if review is None or not review.valid():
         return "needs_input"
     if review.action == "cancel":
         return "cancelled"
-    if review.action == "edit" and (review.target is None or review.target <= 0):
-        return "needs_input"
     return "choose_query"
 
 

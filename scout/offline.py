@@ -31,17 +31,29 @@ class OfflineSteps:
     extend_window: bool = False
 
     def interpret(self, raw: str, answers: tuple[ReplySet, ...]) -> HiringRequest:
-        # This small fixture parser recognises the assessment examples only.
+        # Small rule-based parser for "role, location" and the demo ambiguity cases.
         role, _, location = raw.partition(",")
         for answer in answers:
             role = answer.role or role
             location = answer.location or location
         role, location = role.strip(), location.strip()
+        vague = {
+            "",
+            "?",
+            "any",
+            "anything",
+            "anywhere",
+            "unsure",
+            "not sure",
+            "unknown",
+            "i don't know",
+            "idk",
+            "no idea",
+            "whatever",
+        }
         return HiringRequest(
-            role=None if role.casefold() in {"", "engineer", "any", "unsure"} else role,
-            location=None
-            if location.casefold() in {"", "texas", "any", "unsure"}
-            else location,
+            role=None if role.casefold() in vague | {"engineer"} else role,
+            location=None if location.casefold() in vague | {"texas"} else location,
         )
 
     def answer(self, questions: tuple[Question, ...], index: int) -> ReplySet | None:

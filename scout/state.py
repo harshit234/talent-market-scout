@@ -42,7 +42,9 @@ class Question(Record):
 
 
 class ReplySet(Record):
-    # A vague or empty reply also consumes a clarification attempt.
+    # Preserve the exact prompts for the final run notes, even after scope changes.
+    # SQLite checkpoints decode tuples as lists. Allow only the container conversion.
+    asked: Annotated[tuple[Question, ...], Field(strict=False)] | None = None
     role: Text | None = None
     location: Text | None = None
 
@@ -54,14 +56,37 @@ class JobsQuery(Record):
 
 
 class SearchPlan(Record):
-    queries: tuple[JobsQuery, ...] = Field(min_length=1)
+    queries: tuple[JobsQuery, ...] = Field(min_length=1, strict=False)
     target: PositiveInt
 
 
 class PlanReview(Record):
-    # The offline reviewer can propose a target change only.
     action: Literal["approve", "edit", "cancel"]
     target: int | None = None
+    days: int | None = None
+
+    def valid(self) -> bool:
+        if self.action != "edit":
+            return self.target is None and self.days is None
+        return (
+            (self.target is not None or self.days is not None)
+            and (self.target is None or self.target > 0)
+            and (self.days is None or 1 <= self.days <= 60)
+        )
+
+    def apply(self, plan: SearchPlan) -> SearchPlan:
+        if not self.valid() or self.action != "edit":
+            raise ValueError("Expected a valid plan edit")
+        queries = plan.queries
+        if self.days is not None:
+            # Apply the explicit window to all title variants, including later rounds.
+            queries = tuple(
+                dict.fromkeys(
+                    JobsQuery(title=q.title, location=q.location, days=self.days)
+                    for q in queries
+                )
+            )
+        return SearchPlan(queries=queries, target=self.target or plan.target)
 
 
 class Posting(Record):

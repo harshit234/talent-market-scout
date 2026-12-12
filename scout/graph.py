@@ -1,11 +1,14 @@
 """Compile the workflow independently of the provider or user interface."""
 
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Any, Protocol
 
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
+from langgraph.types import interrupt
 
+from .human import parse_answers, parse_review
 from .routing import (
     MAX_EXPANSIONS,
     after_ask,
@@ -55,7 +58,13 @@ class Finish:
         return {"status": self.status, "notes": [*state["notes"], self.message]}
 
 
-def build_graph(steps: Steps, policy: RunPolicy | None = None) -> Workflow:
+def build_graph(
+    steps: Steps,
+    policy: RunPolicy | None = None,
+    *,
+    checkpointer: BaseCheckpointSaver[Any] | None = None,
+) -> Workflow:
+    """With a checkpointer, both forms use real interrupts. Demos keep scripted input."""
     run_policy = policy or RunPolicy()
 
     def intake(state: ScoutInput) -> ScoutState:
@@ -75,10 +84,20 @@ def build_graph(steps: Steps, policy: RunPolicy | None = None) -> Workflow:
         return {"request": request, "questions": questions}
 
     def ask(state: ScoutState) -> Update:
-        reply = steps.answer(tuple(state["questions"]), len(state["answers"]))
-        if reply is None:
-            # Sprint 1 stops here. A later sprint will add checkpointed interrupts.
-            return {"status": "clarification_required"}
+        reply: ReplySet | None
+        if checkpointer is not None:
+            # The paused node replays on resume. Scope already prepared the questions.
+            payload = interrupt(
+                {
+                    "kind": "clarify",
+                    "questions": [q.model_dump() for q in state["questions"]],
+                }
+            )
+            reply = parse_answers(state["questions"], payload)
+        else:
+            reply = steps.answer(tuple(state["questions"]), len(state["answers"]))
+            if reply is None:
+                return {"status": "clarification_required"}
         return {"answers": [*state["answers"], reply]}
 
     def plan(state: ScoutState) -> Update:
@@ -87,25 +106,26 @@ def build_graph(steps: Steps, policy: RunPolicy | None = None) -> Workflow:
         return {"plan": SearchPlan(queries=queries, target=settings.target)}
 
     def review_plan(state: ScoutState) -> Update:
+        review: PlanReview | None
         if not state["policy"].review_required:
             return {"review": None}
         current = state["plan"]
         if current is None:
             raise ValueError("Cannot review a missing plan")
-        return {"review": steps.review(current)}
+        if checkpointer is not None:
+            payload = interrupt({"kind": "review", "plan": current.model_dump(mode="json")})
+            review = parse_review(payload)
+        else:
+            review = steps.review(current)
+        if review and review.action == "edit" and review.valid():
+            return {"review": review, "plan": review.apply(current)}
+        return {"review": review}
 
     def choose_query(state: ScoutState) -> Update:
         query = next_query(state)
         if query is None:
             raise ValueError("Cannot fetch without an unused query")
-        update: Update = {"query": query}
-        review, current = state["review"], state["plan"]
-        if not state["attempts"] and review and review.action == "edit":
-            # Only positive edits can reach this node via after_review.
-            if current is None or review.target is None:
-                raise ValueError("Missing reviewed target")
-            update["plan"] = SearchPlan(queries=current.queries, target=review.target)
-        return update
+        return {"query": query}
 
     def fetch(state: ScoutState) -> Update:
         query = state["query"]
@@ -172,4 +192,4 @@ def build_graph(steps: Steps, policy: RunPolicy | None = None) -> Workflow:
         builder.add_edge(name, END)
     builder.add_node("analyse_partial", partial)
     builder.add_edge("analyse_partial", END)
-    return builder.compile()
+    return builder.compile(checkpointer=checkpointer)
