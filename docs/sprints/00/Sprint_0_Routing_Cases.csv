@@ -1,0 +1,48 @@
+case_id,decision,request_clear,answers_received,plan_review,round_index,acquisition,unique_relevant,unused_expansion,expected_route,reason
+C01,clarity,yes,0,,,,,,plan,Required fields resolved
+C02,clarity,no,0,,,,,,ask,Clarification budget remains
+C03,clarity,yes,1,,,,,,plan,Required fields resolved
+C04,clarity,no,1,,,,,,ask,Clarification budget remains
+C05,clarity,yes,2,,,,,,plan,Required fields resolved
+C06,clarity,no,2,,,,,,needs_input,Stop without guessing the scope
+P07,review,,,disabled,,,,,choose_query,Proceed without plan review
+P08,review,,,approve,,,,,choose_query,Use the validated plan
+P09,review,,,valid_edit,,,,,choose_query,Use the validated user edit
+P10,review,,,cancel,,,,,cancelled,Respect cancellation before the first fetch
+P11,review,,,invalid_edit,,,,,needs_input,Explain invalid constraints and stop safely
+S12,evidence,,,,0,ok,zero,yes,broaden,A permitted and unused expansion remains
+S13,evidence,,,,0,ok,zero,no,no_results,Successful queries returned no relevant records
+S14,evidence,,,,0,ok,below_target,yes,broaden,A permitted and unused expansion remains
+S15,evidence,,,,0,ok,below_target,no,analyse_partial,Insufficient sample and no permitted expansion left
+S16,evidence,,,,0,ok,at_or_above_target,yes,analyse,Target reached
+S17,evidence,,,,0,ok,at_or_above_target,no,analyse,Target reached
+S18,evidence,,,,0,error,zero,yes,source_failed,Acquisition failed without usable evidence
+S19,evidence,,,,0,error,zero,no,source_failed,Acquisition failed without usable evidence
+S20,evidence,,,,0,error,below_target,yes,analyse_partial,Keep verified records and disclose the failure
+S21,evidence,,,,0,error,below_target,no,analyse_partial,Keep verified records and disclose the failure
+S22,evidence,,,,0,error,at_or_above_target,yes,analyse_partial,Keep verified records and disclose the failure
+S23,evidence,,,,0,error,at_or_above_target,no,analyse_partial,Keep verified records and disclose the failure
+S24,evidence,,,,1,ok,zero,yes,broaden,A permitted and unused expansion remains
+S25,evidence,,,,1,ok,zero,no,no_results,Successful queries returned no relevant records
+S26,evidence,,,,1,ok,below_target,yes,broaden,A permitted and unused expansion remains
+S27,evidence,,,,1,ok,below_target,no,analyse_partial,Insufficient sample and no permitted expansion left
+S28,evidence,,,,1,ok,at_or_above_target,yes,analyse,Target reached
+S29,evidence,,,,1,ok,at_or_above_target,no,analyse,Target reached
+S30,evidence,,,,1,error,zero,yes,source_failed,Acquisition failed without usable evidence
+S31,evidence,,,,1,error,zero,no,source_failed,Acquisition failed without usable evidence
+S32,evidence,,,,1,error,below_target,yes,analyse_partial,Keep verified records and disclose the failure
+S33,evidence,,,,1,error,below_target,no,analyse_partial,Keep verified records and disclose the failure
+S34,evidence,,,,1,error,at_or_above_target,yes,analyse_partial,Keep verified records and disclose the failure
+S35,evidence,,,,1,error,at_or_above_target,no,analyse_partial,Keep verified records and disclose the failure
+S36,evidence,,,,2,ok,zero,yes,no_results,Successful queries returned no relevant records
+S37,evidence,,,,2,ok,zero,no,no_results,Successful queries returned no relevant records
+S38,evidence,,,,2,ok,below_target,yes,analyse_partial,Insufficient sample and no permitted expansion left
+S39,evidence,,,,2,ok,below_target,no,analyse_partial,Insufficient sample and no permitted expansion left
+S40,evidence,,,,2,ok,at_or_above_target,yes,analyse,Target reached
+S41,evidence,,,,2,ok,at_or_above_target,no,analyse,Target reached
+S42,evidence,,,,2,error,zero,yes,source_failed,Acquisition failed without usable evidence
+S43,evidence,,,,2,error,zero,no,source_failed,Acquisition failed without usable evidence
+S44,evidence,,,,2,error,below_target,yes,analyse_partial,Keep verified records and disclose the failure
+S45,evidence,,,,2,error,below_target,no,analyse_partial,Keep verified records and disclose the failure
+S46,evidence,,,,2,error,at_or_above_target,yes,analyse_partial,Keep verified records and disclose the failure
+S47,evidence,,,,2,error,at_or_above_target,no,analyse_partial,Keep verified records and disclose the failure
