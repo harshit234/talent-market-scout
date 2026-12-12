@@ -233,9 +233,12 @@ def build_graph(
         )
         notes = list(state["notes"])
         if metrics.skills.failed_ids:
+            failures = sorted(
+                {b.failure_category or b.error for b in state["batches"].values() if b.error}
+            )
             notes.append(
                 f"Skill extraction failed for {len(metrics.skills.failed_ids)} ads. "
-                "Demand and compensation retain all eligible records."
+                f"Reasons include {', '.join(failures)}. Demand and pay keep all ads."
             )
         incomplete = partial or bool(metrics.skills.failed_ids)
         rejected = sum(b.rejected for b in state["batches"].values())

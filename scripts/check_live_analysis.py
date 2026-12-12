@@ -9,12 +9,19 @@ from typing import cast
 from scout import adzuna
 from scout.graph import build_graph
 from scout.live import REQUIRED, live_steps
+from scout.provider import CATEGORIES
 from scout.state import RunPolicy, ScoutState
 
 
 def report(state: ScoutState) -> bool:
     metrics = state["metrics"]
     print("Status", state["status"])
+    for category in sorted(CATEGORIES):
+        if f"Gemini selection failed ({category})." in state["notes"]:
+            print("Provider selection", category)
+        failed = sum(b.failure_category == category for b in state["batches"].values())
+        if failed:
+            print("Provider extraction", category, failed)
     if not metrics:
         print("No analysable sample. Searches attempted", len(state["attempts"]))
         return False
@@ -49,6 +56,8 @@ def report(state: ScoutState) -> bool:
         sum(b.rejected for b in batches),
     )
     # Fixed labels only. Never print arbitrary model output, listing text or identifiers.
+    if skills.failed_ids:
+        return False
     counts = {row.name: row.count for row in skills.ranking}
     for name in ("SQL", "Python", "Excel", "Power BI"):
         print("Verified mentions", name, counts.get(name, 0))

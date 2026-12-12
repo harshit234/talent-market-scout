@@ -172,6 +172,7 @@ class BatchResult(Record):
     attempts: int
     truncated_ids: list[Text]
     rejected: int = 0
+    failure_category: str | None = Field(default=None, exclude_if=lambda v: v is None)
     error: Literal["provider_error", "invalid_output"] | None = None
 
 

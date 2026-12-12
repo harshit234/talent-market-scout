@@ -108,7 +108,7 @@ def test_rejected_tool_call_gets_only_one_repair_and_no_fetch(rig, invalid):
     state = run(steps)
     assert state["status"] == "source_failed" and state["query"] is None
     assert invoke.call_count == 2 and not sent and not state["attempts"]
-    assert "one repair" in state["notes"][0]
+    assert "two attempts" in state["notes"][0]
 
 
 def test_repaired_call_executes_once(rig):
@@ -440,3 +440,57 @@ def test_sprint4_structured_sdk_approval_and_readback(cli, monkeypatch):
 )
 def test_reject_analysis_flag_when_it_would_be_ignored(cli, args):
     assert "requires a new" in cli("--analyse", *args, failure=True)
+
+
+def sdk_error(code):
+    cause = RuntimeError("private-key")
+    cause.code = code
+    wrapper = RuntimeError("private URL")
+    wrapper.__cause__ = cause
+    return wrapper
+
+
+@pytest.mark.parametrize(
+    "code,expected",
+    [(400, "invalid_request"), (429, "rate_limit"), (403, "permission"), (404, "not_found")],
+)
+def test_selector_only_exposes_safe_failure_categories(code, expected, rig):
+    steps, invoke, _, sent = rig
+    invoke.side_effect = sdk_error(code)
+    state = run(steps)
+    assert expected in str(state["notes"]) and "private" not in str(state)
+    assert not sent and invoke.call_count == 1
+
+
+def test_one_transient_retry_per_stage_with_no_scope_expansion(monkeypatch, rig):
+    monkeypatch.setattr("scout.provider.time.sleep", lambda _: None)
+    steps, invoke, pages, sent = rig
+    invoke.side_effect = [sdk_error(503), message()]
+    pages.append([listing(1, description="SQL")])
+    predict = steps.model.with_structured_output.return_value.invoke
+    predict.side_effect = [sdk_error(502), {"rows": [{"row": 0, "skills": ["SQL"]}]}]
+    state = build_graph(steps, RunPolicy(target=1, analyse=True)).invoke(
+        {"raw_request": REQUEST}
+    )
+    assert state["status"] == "analysed" and len(sent) == 1 and state["round_index"] == 0
+    assert invoke.call_count == predict.call_count == 2
+    assert "private" not in str(state)
+    assert predict.call_args_list[0] == predict.call_args_list[1]
+
+
+def test_rate_limit_is_visible_without_reporting_zero_skill_counts(rig, capsys):
+    from scripts.check_live_analysis import report
+
+    steps, invoke, pages, _ = rig
+    invoke.return_value = message()
+    pages.append([listing(1)])
+    predict = steps.model.with_structured_output.return_value.invoke
+    predict.side_effect = sdk_error(429)
+    state = build_graph(steps, RunPolicy(target=1, analyse=True)).invoke(
+        {"raw_request": REQUEST}
+    )
+    assert state["status"] == "partial_analysis" and predict.call_count == 1
+    assert not report(state)
+    output = capsys.readouterr().out
+    assert "Provider extraction rate_limit" in output
+    assert "private" not in str(state) + output and "Verified mentions" not in output

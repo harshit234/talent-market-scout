@@ -17,6 +17,7 @@ from pydantic import SecretStr, ValidationError
 from .adzuna import Adzuna
 from .graph import SelectionError
 from .planning import interpret, proposed_queries
+from .provider import classify, retry_transient
 from .skills import Extraction
 from .state import (
     Attempt,
@@ -134,10 +135,11 @@ class LiveSteps:
                 {"query": a.query.model_dump(), "new": a.added} for a in previous
             ],
         }
-        for attempt in range(2):
+        repair = False
+        for attempt in (1, 2):
             instruction = (
                 prompt
-                if not attempt
+                if not repair
                 else prompt + " The last call failed validation. Correct it."
             )
             try:
@@ -147,16 +149,18 @@ class LiveSteps:
                         HumanMessage(content=json.dumps(context)),
                     ]
                 )
-            except Exception:
+            except Exception as exc:
                 # Provider exceptions may contain credentials, URLs or request bodies.
-                raise SelectionError(
-                    "Gemini selection failed. Check access, model and quota."
-                ) from None
+                category = classify(exc)
+                if retry_transient(category, attempt):
+                    continue
+                raise SelectionError(f"Gemini selection failed ({category}).") from None
             if isinstance(message, AIMessage) and (
                 choice := validated_choice(message, options)
             ):
                 return choice
-        raise SelectionError("Gemini returned no valid in-plan tool call after one repair.")
+            repair = True
+        raise SelectionError("Gemini returned no valid in-plan tool call within two attempts.")
 
     def fetch(
         self, query: JobsQuery, index: int, target: int, existing: tuple[Posting, ...]

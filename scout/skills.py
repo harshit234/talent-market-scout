@@ -8,6 +8,7 @@ from typing import Literal, TypedDict
 from langchain_core.exceptions import OutputParserException
 from pydantic import Field
 
+from .provider import classify, retry_transient
 from .state import BatchResult, Posting, Record, SkillMatch
 
 MAX_ROWS = 40
@@ -129,15 +130,23 @@ def extract(work: Work, predict: Callable[[str, bool], object]) -> BatchResult:
     excerpts = work["excerpts"]
     payload = encode(excerpts)
     error: Literal["invalid_output", "provider_error"] = "invalid_output"
+    repair = False
+    failure = None
     for attempt in (1, 2):
         try:
-            output = Extraction.model_validate(predict(payload, attempt == 2))
+            output = Extraction.model_validate(predict(payload, repair))
             if sorted(row.row for row in output.rows) != list(range(len(ids))):
+                repair = True
                 continue
         except (ValueError, OutputParserException):
+            repair = True
             continue
-        except Exception:
+        except Exception as exc:
             # SDK errors can include the prompt and private URLs.
+            category = classify(exc)
+            if retry_transient(category, attempt):
+                continue
+            failure = category
             error = "provider_error"
             break
         matches: list[SkillMatch] = []
@@ -166,4 +175,5 @@ def extract(work: Work, predict: Callable[[str, bool], object]) -> BatchResult:
         attempts=attempt,
         truncated_ids=work["truncated"],
         error=error,
+        failure_category=failure,
     )
