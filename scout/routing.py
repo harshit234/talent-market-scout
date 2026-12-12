@@ -29,21 +29,25 @@ def after_review(state: ScoutState) -> Literal["choose_query", "cancelled", "nee
     return "choose_query"
 
 
-def next_query(state: ScoutState) -> JobsQuery | None:
+def unused_queries(state: ScoutState) -> tuple[JobsQuery, ...]:
     """Skip repeated queries, including those differing only in case or whitespace."""
     plan = state["plan"]
     if plan is None:
         raise ValueError("Query selection requires a validated plan")
 
-    def key(q: JobsQuery) -> tuple[str, str, int]:
-        return (
-            " ".join(q.title.casefold().split()),
-            " ".join(q.location.casefold().split()),
-            q.days,
-        )
+    used = {a.query.identity() for a in state["attempts"]}
+    remaining = []
+    for query in plan.queries:
+        if query.identity() not in used:
+            remaining.append(query)
+            used.add(query.identity())
+    return tuple(remaining)
 
-    used = {key(a.query) for a in state["attempts"]}
-    return next((q for q in plan.queries if key(q) not in used), None)
+
+def after_choice(state: ScoutState) -> Literal["fetch", "source_failed", "analyse_partial"]:
+    if state["query"] is not None:
+        return "fetch"
+    return "analyse_partial" if state["postings"] else "source_failed"
 
 
 def after_fetch(
@@ -59,6 +63,6 @@ def after_fetch(
         return "analyse_partial" if count else "source_failed"
     if count >= plan.target:
         return "analyse"
-    if state["round_index"] < MAX_EXPANSIONS and next_query(state) is not None:
+    if state["round_index"] < MAX_EXPANSIONS and unused_queries(state):
         return "broaden"
     return "analyse_partial" if count else "no_results"

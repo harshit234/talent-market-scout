@@ -2,7 +2,9 @@
 
 from dataclasses import dataclass
 
+from .planning import interpret
 from .state import (
+    Attempt,
     FetchResult,
     HiringRequest,
     JobsQuery,
@@ -30,31 +32,15 @@ class OfflineSteps:
     variants: tuple[str, ...] = ()
     extend_window: bool = False
 
-    def interpret(self, raw: str, answers: tuple[ReplySet, ...]) -> HiringRequest:
-        # Small rule-based parser for "role, location" and the demo ambiguity cases.
-        role, _, location = raw.partition(",")
-        for answer in answers:
-            role = answer.role or role
-            location = answer.location or location
-        role, location = role.strip(), location.strip()
-        vague = {
-            "",
-            "?",
-            "any",
-            "anything",
-            "anywhere",
-            "unsure",
-            "not sure",
-            "unknown",
-            "i don't know",
-            "idk",
-            "no idea",
-            "whatever",
-        }
-        return HiringRequest(
-            role=None if role.casefold() in vague | {"engineer"} else role,
-            location=None if location.casefold() in vague | {"texas"} else location,
-        )
+    interpret = staticmethod(interpret)
+
+    def market(self) -> None:
+        return None
+
+    def choose(
+        self, options: tuple[JobsQuery, ...], previous: tuple[Attempt, ...]
+    ) -> JobsQuery:
+        return options[0]
 
     def answer(self, questions: tuple[Question, ...], index: int) -> ReplySet | None:
         return self.replies[index] if index < len(self.replies) else None
@@ -73,7 +59,9 @@ class OfflineSteps:
     def review(self, plan: SearchPlan) -> PlanReview | None:
         return self.decision
 
-    def fetch(self, query: JobsQuery, index: int) -> FetchResult:
+    def fetch(
+        self, query: JobsQuery, index: int, target: int, existing: tuple[Posting, ...]
+    ) -> FetchResult:
         if index >= len(self.results):
             raise ValueError(f"No offline result configured for search {index + 1}")
         return self.results[index]

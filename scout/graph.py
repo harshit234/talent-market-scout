@@ -12,17 +12,20 @@ from .human import parse_answers, parse_review
 from .routing import (
     MAX_EXPANSIONS,
     after_ask,
+    after_choice,
     after_fetch,
     after_review,
     after_scope,
-    next_query,
+    unused_queries,
 )
 from .state import (
     Attempt,
     FetchResult,
     HiringRequest,
     JobsQuery,
+    Market,
     PlanReview,
+    Posting,
     Question,
     ReplySet,
     RunPolicy,
@@ -37,6 +40,10 @@ type Update = dict[str, object]
 type Workflow = CompiledStateGraph[ScoutState, None, ScoutInput, ScoutState]
 
 
+class SelectionError(Exception):
+    """Safe message for a rejected model decision, with no provider payload."""
+
+
 class Steps(Protocol):
     """Each adapter supplies data. It cannot select a destination node."""
 
@@ -44,7 +51,13 @@ class Steps(Protocol):
     def answer(self, questions: tuple[Question, ...], index: int) -> ReplySet | None: ...
     def queries(self, request: HiringRequest, days: int) -> tuple[JobsQuery, ...]: ...
     def review(self, plan: SearchPlan) -> PlanReview | None: ...
-    def fetch(self, query: JobsQuery, index: int) -> FetchResult: ...
+    def market(self) -> Market | None: ...
+    def choose(
+        self, options: tuple[JobsQuery, ...], previous: tuple[Attempt, ...]
+    ) -> JobsQuery: ...
+    def fetch(
+        self, query: JobsQuery, index: int, target: int, existing: tuple[Posting, ...]
+    ) -> FetchResult: ...
 
 
 @dataclass(frozen=True)
@@ -65,7 +78,7 @@ def build_graph(
     checkpointer: BaseCheckpointSaver[Any] | None = None,
 ) -> Workflow:
     """With a checkpointer, both forms use real interrupts. Demos keep scripted input."""
-    run_policy = policy or RunPolicy()
+    run_policy = (policy or RunPolicy()).model_copy(update={"country": steps.market()})
 
     def intake(state: ScoutInput) -> ScoutState:
         return initial_state(state, run_policy)
@@ -122,22 +135,41 @@ def build_graph(
         return {"review": review}
 
     def choose_query(state: ScoutState) -> Update:
-        query = next_query(state)
-        if query is None:
+        options = unused_queries(state)
+        if not options:
             raise ValueError("Cannot fetch without an unused query")
+        # First use the requested title and window. Expand only after a thin result.
+        allowed = options if state["attempts"] else options[:1]
+        try:
+            query = steps.choose(allowed, tuple(state["attempts"]))
+            if query.model_copy(update={"order": None}) not in allowed:
+                raise SelectionError("Rejected a query outside the agreed plan.")
+        except SelectionError as exc:
+            return {"query": None, "notes": [*state["notes"], str(exc)]}
         return {"query": query}
 
     def fetch(state: ScoutState) -> Update:
         query = state["query"]
         if query is None:
             raise ValueError("Fetch requires a query")
-        result = steps.fetch(query, state["round_index"])
+        plan = state["plan"]
+        if plan is None:
+            raise ValueError("Fetch requires a plan")
+        result = steps.fetch(
+            query, state["round_index"], plan.target, tuple(state["postings"].values())
+        )
         postings = state["postings"].copy()
         for record in result.postings:
             postings.setdefault(record.source_id, record)
+        country = state["policy"].country
         attempt = Attempt(
             query=query,
-            received=len(result.postings),
+            query_fingerprint=query.fingerprint(country) if country else None,
+            added_ids=tuple(k for k in postings if k not in state["postings"])
+            if result.stats
+            else (),
+            stats=result.stats,
+            received=result.stats.raw if result.stats else len(result.postings),
             added=len(postings) - len(state["postings"]),
             error=result.error,
         )
@@ -151,7 +183,9 @@ def build_graph(
         return {"round_index": state["round_index"] + 1, "query": None}
 
     def partial(state: ScoutState) -> Update:
-        if state["attempts"][-1].error:
+        if state["query"] is None:
+            message = "Query selection failed. Kept previously collected records."
+        elif state["attempts"][-1].error:
             message = "Kept the available records after a source failure."
         elif state["round_index"] >= MAX_EXPANSIONS:
             message = "Reached the search limit before meeting the target."
@@ -175,7 +209,7 @@ def build_graph(
     builder.add_conditional_edges("ask", after_ask, {"scope": "scope", "stop": END})
     builder.add_edge("plan", "review_plan")
     builder.add_conditional_edges("review_plan", after_review)
-    builder.add_edge("choose_query", "fetch")
+    builder.add_conditional_edges("choose_query", after_choice)
     builder.add_conditional_edges("fetch", after_fetch)
     builder.add_edge("broaden", "choose_query")
 

@@ -12,6 +12,7 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command, StateSnapshot
+from pydantic import Field
 
 from .graph import Steps, Workflow, build_graph
 from .human import parse_answers, parse_review
@@ -19,11 +20,13 @@ from .state import (
     Attempt,
     HiringRequest,
     JobsQuery,
+    Market,
     PlanReview,
     Posting,
     Question,
     Record,
     ReplySet,
+    RetrievalStats,
     RunPolicy,
     SearchPlan,
     Status,
@@ -49,6 +52,8 @@ class Turn(Record):
     searches: list[Attempt]
     unique_records: int
     notes: list[str]
+    country: Market | None = Field(default=None, exclude_if=lambda v: v is None)
+    listings: list[Posting] | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 def view(thread_id: str, snapshot: StateSnapshot) -> Turn:
@@ -76,6 +81,8 @@ def view(thread_id: str, snapshot: StateSnapshot) -> Turn:
         searches=state["attempts"],
         unique_records=len(state["postings"]),
         notes=state["notes"],
+        country=state["policy"].country,
+        listings=list(state["postings"].values()) if state["policy"].country else None,
     )
 
 
@@ -100,6 +107,7 @@ class Sessions:
                 JobsQuery,
                 Attempt,
                 Posting,
+                RetrievalStats,
             ]
         )
         # The file lock covers separate CLI processes using this same database.
@@ -125,6 +133,8 @@ class Sessions:
         config: RunnableConfig = {"configurable": {"thread_id": thread_id}}
         with self._open() as graph:
             current = view(thread_id, graph.get_state(config))
+            if current.country != self.steps.market():
+                raise SessionError("Use the original retrieval mode and country to resume.")
             if current.interrupt_id is None:
                 raise SessionError("This thread has no pending question or plan.")
             if current.interrupt_id != interrupt_id:
