@@ -1,0 +1,84 @@
+name: Sprint 3 live check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sprint3-live.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned dependencies
+        run: python -m pip install -q -r requirements-dev.txt
+      - name: Verify credentials and retrieve listings
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+        run: |
+          python - <<'PY'
+          import contextlib
+          import logging
+          import os
+          import re
+          import sys
+
+          logging.disable(logging.CRITICAL)
+          from scout import adzuna
+          from scout.graph import build_graph
+          from scout.live import REQUIRED, live_steps
+          from scout.state import JobsQuery, RunPolicy
+
+          missing = [key for key in REQUIRED if not os.getenv(key, "").strip()]
+          if missing:
+              sys.exit("Missing repository secrets: " + ", ".join(missing))
+          print("All three settings present")
+          # Limit the smoke test to one page per query and a one-listing threshold.
+          adzuna.MAX_PAGES = 1
+          report = []
+          phase = "Provider setup"
+          passed = False
+          try:
+              with open(os.devnull, "w") as sink, contextlib.redirect_stdout(sink), contextlib.redirect_stderr(sink), live_steps("in") as steps:
+                  phase = "Graph execution"
+                  state = build_graph(steps, RunPolicy(target=1)).invoke(
+                      {"raw_request": "Data Analyst, Bangalore"}
+                  )
+                  attempts = state["attempts"]
+                  if attempts:
+                      report.append("Gemini returned a validated tool call")
+                      raw = sum(a.received for a in attempts)
+                      count = len(state["postings"])
+                      report.append(f"Searches={len(attempts)} raw={raw} unique={count}")
+                      error = attempts[-1].error
+                      passed = state["status"] == "ready_for_analysis" and count > 0
+                      report.append("Graph status: " + state["status"])
+                  else:
+                      report.append("Gemini selection failed. Check access, model and quota.")
+                      phase = "Independent Adzuna check"
+                      query = JobsQuery(title="Data Analyst", location="Bangalore", days=30)
+                      error = steps.fetch(query, 0, 1, ()).error
+                      if not error:
+                          report.append("Independent Adzuna request succeeded")
+                  if error:
+                      code = re.search(r"HTTP [0-9]{3}", error)
+                      report.append("Adzuna failed: " + (code[0] if code else "connection or payload"))
+          except Exception:
+              passed = False
+              report.append(phase + " failed")
+          for line in report:
+              print(line)
+          sys.exit(0 if passed else 1)
+          PY
