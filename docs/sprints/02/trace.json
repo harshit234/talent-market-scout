@@ -1,0 +1,205 @@
+[
+  {
+    "mode": "offline_fixture",
+    "thread_id": "example-thread",
+    "interrupt_id": "prompt-1",
+    "status": "clarification_required",
+    "raw_request": "Engineer, Texas",
+    "request": {
+      "role": null,
+      "location": null,
+      "seniority": null,
+      "work_mode": null,
+      "currency": null
+    },
+    "questions": [
+      {
+        "field": "role",
+        "prompt": "Which role or discipline do you mean?"
+      },
+      {
+        "field": "location",
+        "prompt": "Which city or wider area should we search?"
+      }
+    ],
+    "answers": [],
+    "plan": null,
+    "review": null,
+    "searches": [],
+    "unique_records": 0,
+    "notes": []
+  },
+  {
+    "mode": "offline_fixture",
+    "thread_id": "example-thread",
+    "interrupt_id": "prompt-2",
+    "status": "clarification_required",
+    "raw_request": "Engineer, Texas",
+    "request": {
+      "role": "Software Engineer",
+      "location": null,
+      "seniority": null,
+      "work_mode": null,
+      "currency": null
+    },
+    "questions": [
+      {
+        "field": "location",
+        "prompt": "Which city or wider area should we search?"
+      }
+    ],
+    "answers": [
+      {
+        "asked": [
+          {
+            "field": "role",
+            "prompt": "Which role or discipline do you mean?"
+          },
+          {
+            "field": "location",
+            "prompt": "Which city or wider area should we search?"
+          }
+        ],
+        "role": "Software Engineer",
+        "location": null
+      }
+    ],
+    "plan": null,
+    "review": null,
+    "searches": [],
+    "unique_records": 0,
+    "notes": []
+  },
+  {
+    "mode": "offline_fixture",
+    "thread_id": "example-thread",
+    "interrupt_id": "prompt-3",
+    "status": "review_required",
+    "raw_request": "Engineer, Texas",
+    "request": {
+      "role": "Software Engineer",
+      "location": "Austin, Texas",
+      "seniority": null,
+      "work_mode": null,
+      "currency": null
+    },
+    "questions": [],
+    "answers": [
+      {
+        "asked": [
+          {
+            "field": "role",
+            "prompt": "Which role or discipline do you mean?"
+          },
+          {
+            "field": "location",
+            "prompt": "Which city or wider area should we search?"
+          }
+        ],
+        "role": "Software Engineer",
+        "location": null
+      },
+      {
+        "asked": [
+          {
+            "field": "location",
+            "prompt": "Which city or wider area should we search?"
+          }
+        ],
+        "role": null,
+        "location": "Austin, Texas"
+      }
+    ],
+    "plan": {
+      "queries": [
+        {
+          "title": "Software Engineer",
+          "location": "Austin, Texas",
+          "days": 30
+        },
+        {
+          "title": "Software Engineer",
+          "location": "Austin, Texas",
+          "days": 60
+        }
+      ],
+      "target": 50
+    },
+    "review": null,
+    "searches": [],
+    "unique_records": 0,
+    "notes": []
+  },
+  {
+    "mode": "offline_fixture",
+    "thread_id": "example-thread",
+    "interrupt_id": null,
+    "status": "ready_for_analysis",
+    "raw_request": "Engineer, Texas",
+    "request": {
+      "role": "Software Engineer",
+      "location": "Austin, Texas",
+      "seniority": null,
+      "work_mode": null,
+      "currency": null
+    },
+    "questions": [],
+    "answers": [
+      {
+        "asked": [
+          {
+            "field": "role",
+            "prompt": "Which role or discipline do you mean?"
+          },
+          {
+            "field": "location",
+            "prompt": "Which city or wider area should we search?"
+          }
+        ],
+        "role": "Software Engineer",
+        "location": null
+      },
+      {
+        "asked": [
+          {
+            "field": "location",
+            "prompt": "Which city or wider area should we search?"
+          }
+        ],
+        "role": null,
+        "location": "Austin, Texas"
+      }
+    ],
+    "plan": {
+      "queries": [
+        {
+          "title": "Software Engineer",
+          "location": "Austin, Texas",
+          "days": 14
+        }
+      ],
+      "target": 35
+    },
+    "review": {
+      "action": "edit",
+      "target": 35,
+      "days": 14
+    },
+    "searches": [
+      {
+        "query": {
+          "title": "Software Engineer",
+          "location": "Austin, Texas",
+          "days": 14
+        },
+        "received": 50,
+        "added": 50,
+        "error": null
+      }
+    ],
+    "unique_records": 50,
+    "notes": [
+      "Target met. Analysis is pending."
+    ]
+  }
+]

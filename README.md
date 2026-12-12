@@ -2,13 +2,15 @@
 
 Talent Market Scout will help a hiring manager compare job demand, advertised pay, requested skills and hiring difficulty using traceable job postings.
 
-**Sprint 1 is ready for review.** The Python app runs a real LangGraph state machine with scripted replies and synthetic posting IDs. It makes no jobs API or model calls and produces no market estimates. No credentials are needed.
+**Sprint 2 is ready for review.** Start a hiring request, answer clarifying questions, close the terminal and resume later. You can also approve, edit or cancel the search plan before any search runs.
 
-[Review Sprint 1](docs/sprints/01/README.md) · [Inspect nine execution traces](docs/sprints/01/traces.json) · [See the architecture](docs/sprints/00/Talent_Market_Scout_Sprint_0.pdf)
+The pauses and SQLite checkpoints are real. All search results use synthetic IDs. No provider credentials are needed and no market estimates are produced.
+
+[Review Sprint 2](docs/sprints/02/README.md) · [Follow a saved conversation](docs/sprints/02/trace.json) · [Sprint 1 tests and design](docs/sprints/01/README.md) · [Architecture](docs/sprints/00/Talent_Market_Scout_Sprint_0.pdf)
 
 ## Run the offline demo
 
-Use Python 3.12. Clone the repository and enter the project folder.
+Use Python 3.12. Clone the repository and enter the project folder. If you already have Sprint 1, pull the latest changes and reinstall the updated dependencies.
 
 ```shell
 git clone https://github.com/harshit234/talent-market-scout.git
@@ -20,7 +22,7 @@ cd talent-market-scout
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m scout --demo sparse
+.\.venv\Scripts\python.exe -m scout --request "Engineer, Texas" --review
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
@@ -30,18 +32,28 @@ py -3.12 -m venv .venv
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
-python -m scout --demo sparse
+python -m scout --request "Engineer, Texas" --review
 python -m pytest -q
 ```
 
-The sparse demo receives nine records over three searches. Two IDs repeat, leaving seven distinct IDs. The graph reaches its search limit and returns `partial_evidence`. The trace shows each node that ran.
+### Try a real pause
 
-## Try other routes
+1. For the role, enter `Software Engineer`. For location, enter `Austin, Texas`.
+2. Check that the proposed plan shows **zero searches**. Type `:pause` at the approval prompt. The CLI prints the resume command.
+3. Reopen the terminal in the same folder and use the same Python environment. Run the printed command, replacing `python` with `.\.venv\Scripts\python.exe` on Windows if needed.
+4. Choose `edit`, enter `35` for the target and `14` for the lookback. Editing approves that plan. Verify that the 60-day fallback disappeared. The demo source returns 50 fixture IDs because the target is a stopping threshold.
 
-Use the same environment’s Python executable in the examples below. Add `--json` for machine-readable output.
+Use `python -m scout --show THREAD_ID --json` to inspect the saved questions, answers, plan and search history. Each request gets a fresh thread ID. The optional `--review` flag defaults to off. Without it, a clear request such as `python -m scout --request "Data Analyst, Bangalore"` goes straight through.
+
+The local database defaults to `.scout/checkpoints.sqlite`. It contains the text you enter. Use example data and keep the database private. The [review guide](docs/sprints/02/README.md) explains the JSON interface, concurrency limits and restart tests.
+
+## Reproduce the scripted scenarios
+
+The original [nine traces](docs/sprints/01/traces.json) remain available as repeatable offline demos. The demos do not open a database. Use the same environment’s Python executable and add `--json` for machine-readable output.
 
 | Command | What to look for |
 | --- | --- |
+| `python -m scout --demo sparse` | Three searches return nine records with seven unique IDs. |
 | `python -m scout --demo clear` | A fully specified request skips clarification. |
 | `python -m scout --demo ambiguous` | “Engineer, Texas” produces two questions and stops before fetching. |
 | `python -m scout --demo clarified` | A scripted reply resolves the scope to Software Engineer in Austin. |
@@ -53,7 +65,7 @@ Use the same environment’s Python executable in the examples below. Add `--jso
 
 ## How the graph makes decisions
 
-The workflow uses a typed state and explicit conditional edges. Each visit to `ask` consumes a scripted reply or ends the run. Only `broaden` can increment the search round. A run can issue at most three searches.
+The workflow uses a typed state and explicit conditional edges. The `ask` node pauses for the user. Each accepted reply goes back through scope validation, up to two replies. Only `broaden` can increment the search round. A run can issue at most three searches.
 
 ```mermaid
 flowchart TD
@@ -61,12 +73,14 @@ flowchart TD
     B -->|Missing details| C{Replies left?}
     C -->|No| D[Needs input]
     C -->|Yes| E[Ask]
-    E -->|Scripted reply| B
-    E -->|No reply| F[Clarification required]
+    E -->|Resume with answers| B
+    E -->|Unanswered| F[Wait on same thread]
+    F -->|Reply| E
     B -->|Clear| G[Build plan]
     G --> H{Plan review}
     H -->|Cancelled| I[Cancelled]
-    H -->|Invalid or missing| D
+    H -->|Wait for valid reply| R[Plan review pause]
+    R -->|Resume| H
     H -->|Allowed| J[Choose unused query]
     J --> K[Fetch and merge IDs]
     K --> L{Evaluate evidence}
@@ -82,15 +96,15 @@ The [47 original cases](docs/sprints/00/Sprint_0_Routing_Cases.csv) drive [tests
 
 ## Current limits
 
-The fixture parser handles a narrow set of role and location examples. Scripted answers exercise the routes within one run. There is no saved conversation to resume yet. Searches return predefined IDs, so only exact ID deduplication is exercised. Analysis and brief generation are future stages.
+The parser expects `role, location` and recognises a small set of ambiguous phrases. The single-machine CLI serialises writes to one SQLite database. Anyone with access to the database can read its threads. Live listings, model-driven tool selection, analysis and brief generation are future stages.
 
 ## Delivery plan
 
 | Sprint | Review milestone | Status |
 | --- | --- | --- |
 | 0 | Architecture, state schema and routing decisions | Approved |
-| 1 | Compiled StateGraph, typed state and offline routing tests | In review |
-| 2 | Clarification, checkpointed resume and optional plan review | Planned |
+| 1 | Compiled StateGraph, typed state and offline routing tests | Approved |
+| 2 | Clarification, checkpointed resume and optional plan review | In review |
 | 3 | Model-bound jobs tool, relevance filtering, deduplication and bounded retries | Planned |
 | 4 | Batch analysis, pay normalization, skill counts and demand metrics | Planned |
 | 5 | Validated brief, evidence links, confidence labels and outlook | Planned |
