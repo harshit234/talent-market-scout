@@ -1,0 +1,299 @@
+{
+  "clear": {
+    "mode": "offline_fixture",
+    "request": "Data Analyst, Bangalore",
+    "trace": [
+      "intake",
+      "scope",
+      "plan",
+      "review_plan",
+      "choose_query",
+      "fetch",
+      "analyse"
+    ],
+    "status": "ready_for_analysis",
+    "questions": [],
+    "scripted_replies": [],
+    "searches": [
+      {
+        "query": {
+          "title": "Data Analyst",
+          "location": "Bangalore",
+          "days": 30
+        },
+        "received": 50,
+        "added": 50
+      }
+    ],
+    "unique_fixture_ids": 50,
+    "notes": [
+      "Target met. Analysis is pending."
+    ]
+  },
+  "ambiguous": {
+    "mode": "offline_fixture",
+    "request": "Engineer, Texas",
+    "trace": [
+      "intake",
+      "scope",
+      "ask"
+    ],
+    "status": "clarification_required",
+    "questions": [
+      "Which role or discipline do you mean?",
+      "Which city or wider area should we search?"
+    ],
+    "scripted_replies": [],
+    "searches": [],
+    "unique_fixture_ids": 0,
+    "notes": []
+  },
+  "clarified": {
+    "mode": "offline_fixture",
+    "request": "Engineer, Texas",
+    "trace": [
+      "intake",
+      "scope",
+      "ask",
+      "scope",
+      "plan",
+      "review_plan",
+      "choose_query",
+      "fetch",
+      "analyse"
+    ],
+    "status": "ready_for_analysis",
+    "questions": [],
+    "scripted_replies": [
+      {
+        "role": "Software Engineer",
+        "location": "Austin, Texas"
+      }
+    ],
+    "searches": [
+      {
+        "query": {
+          "title": "Software Engineer",
+          "location": "Austin, Texas",
+          "days": 30
+        },
+        "received": 50,
+        "added": 50
+      }
+    ],
+    "unique_fixture_ids": 50,
+    "notes": [
+      "Target met. Analysis is pending."
+    ]
+  },
+  "vague": {
+    "mode": "offline_fixture",
+    "request": "Engineer, Texas",
+    "trace": [
+      "intake",
+      "scope",
+      "ask",
+      "scope",
+      "ask",
+      "scope",
+      "needs_input"
+    ],
+    "status": "needs_input",
+    "questions": [
+      "Which role or discipline do you mean?",
+      "Which city or wider area should we search?"
+    ],
+    "scripted_replies": [
+      {},
+      {}
+    ],
+    "searches": [],
+    "unique_fixture_ids": 0,
+    "notes": [
+      "Resolve the request or plan before searching."
+    ]
+  },
+  "sparse": {
+    "mode": "offline_fixture",
+    "request": "Data Analyst, Bangalore",
+    "trace": [
+      "intake",
+      "scope",
+      "plan",
+      "review_plan",
+      "choose_query",
+      "fetch",
+      "broaden",
+      "choose_query",
+      "fetch",
+      "broaden",
+      "choose_query",
+      "fetch",
+      "analyse_partial"
+    ],
+    "status": "partial_evidence",
+    "questions": [],
+    "scripted_replies": [],
+    "searches": [
+      {
+        "query": {
+          "title": "Data Analyst",
+          "location": "Bangalore",
+          "days": 30
+        },
+        "received": 4,
+        "added": 4
+      },
+      {
+        "query": {
+          "title": "Analytics Specialist",
+          "location": "Bangalore",
+          "days": 30
+        },
+        "received": 3,
+        "added": 2
+      },
+      {
+        "query": {
+          "title": "Data Analyst",
+          "location": "Bangalore",
+          "days": 60
+        },
+        "received": 2,
+        "added": 1
+      }
+    ],
+    "unique_fixture_ids": 7,
+    "notes": [
+      "Reached the search limit before meeting the target."
+    ]
+  },
+  "empty": {
+    "mode": "offline_fixture",
+    "request": "Data Analyst, Bangalore",
+    "trace": [
+      "intake",
+      "scope",
+      "plan",
+      "review_plan",
+      "choose_query",
+      "fetch",
+      "no_results"
+    ],
+    "status": "no_results",
+    "questions": [],
+    "scripted_replies": [],
+    "searches": [
+      {
+        "query": {
+          "title": "Data Analyst",
+          "location": "Bangalore",
+          "days": 30
+        },
+        "received": 0,
+        "added": 0
+      }
+    ],
+    "unique_fixture_ids": 0,
+    "notes": [
+      "No matches in the permitted searches."
+    ]
+  },
+  "failed": {
+    "mode": "offline_fixture",
+    "request": "Data Analyst, Bangalore",
+    "trace": [
+      "intake",
+      "scope",
+      "plan",
+      "review_plan",
+      "choose_query",
+      "fetch",
+      "source_failed"
+    ],
+    "status": "source_failed",
+    "questions": [],
+    "scripted_replies": [],
+    "searches": [
+      {
+        "query": {
+          "title": "Data Analyst",
+          "location": "Bangalore",
+          "days": 30
+        },
+        "received": 0,
+        "added": 0,
+        "error": "Simulated timeout"
+      }
+    ],
+    "unique_fixture_ids": 0,
+    "notes": [
+      "Search 1 failed. Simulated timeout",
+      "The source failed without usable evidence."
+    ]
+  },
+  "partial": {
+    "mode": "offline_fixture",
+    "request": "Data Analyst, Bangalore",
+    "trace": [
+      "intake",
+      "scope",
+      "plan",
+      "review_plan",
+      "choose_query",
+      "fetch",
+      "broaden",
+      "choose_query",
+      "fetch",
+      "analyse_partial"
+    ],
+    "status": "partial_evidence",
+    "questions": [],
+    "scripted_replies": [],
+    "searches": [
+      {
+        "query": {
+          "title": "Data Analyst",
+          "location": "Bangalore",
+          "days": 30
+        },
+        "received": 2,
+        "added": 2
+      },
+      {
+        "query": {
+          "title": "Analytics Specialist",
+          "location": "Bangalore",
+          "days": 30
+        },
+        "received": 0,
+        "added": 0,
+        "error": "Simulated rate limit"
+      }
+    ],
+    "unique_fixture_ids": 2,
+    "notes": [
+      "Search 2 failed. Simulated rate limit",
+      "Kept the available records after a source failure."
+    ]
+  },
+  "cancelled": {
+    "mode": "offline_fixture",
+    "request": "Data Analyst, Bangalore",
+    "trace": [
+      "intake",
+      "scope",
+      "plan",
+      "review_plan",
+      "cancelled"
+    ],
+    "status": "cancelled",
+    "questions": [],
+    "scripted_replies": [],
+    "searches": [],
+    "unique_fixture_ids": 0,
+    "notes": [
+      "The plan was cancelled before fetching."
+    ]
+  }
+}
