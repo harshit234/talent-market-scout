@@ -5,3 +5,10 @@
 __pycache__/
 *.sqlite*
 *Joveo*Assessment*.pdf
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+*.egg-info/
+build/
+dist/
