@@ -366,6 +366,7 @@ def test_sprint4_structured_sdk_approval_and_readback(cli, monkeypatch):
         monkeypatch.setenv(key, "private-simulation")
     events = []
     payloads = []
+    schemas = []
 
     def generate(self, *, model, contents, config, **kwargs):
         if config.tools:
@@ -373,6 +374,7 @@ def test_sprint4_structured_sdk_approval_and_readback(cli, monkeypatch):
             part = types.Part.from_function_call(name="search_jobs", args=ARGS)
         else:
             events.append("extract")
+            schemas.append(config.response_json_schema)
             payloads.append(json.loads(contents[0].parts[0].text))
             part = types.Part.from_text(
                 text=json.dumps({"rows": [{"row": 0, "skills": ["SQL", "Python", "FORGED"]}]})
@@ -414,6 +416,12 @@ def test_sprint4_structured_sdk_approval_and_readback(cli, monkeypatch):
         )
     )
     assert events == ["select", "fetch", "extract"] and done["status"] == "analysed"
+    assert len(schemas) == 1
+    shape = schemas[0]["properties"]["rows"]["items"]
+    assert shape["required"] == ["row", "skills"]
+    assert shape["properties"]["skills"]["items"] == {"type": "string"}
+    for keyword in ("$defs", "$ref", "maxItems", "additionalProperties"):
+        assert keyword not in str(schemas[0])
     assert payloads == [
         [
             {
