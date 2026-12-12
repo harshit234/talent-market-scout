@@ -4,7 +4,7 @@ Talent Market Scout will help a hiring manager compare job demand, advertised pa
 
 **Sprint 3 is ready for review.** The CLI can now collect job ads through a Gemini-bound LangChain tool and Adzuna. LangGraph enforces the search plan, approval step, retry limits and stopping conditions. Each accepted ad links back to the search that found it.
 
-**Offline verification only.** All 172 tests passed with simulated provider responses. No paid calls were made. Live credentials, account access and real listings still need a local check. The default commands use synthetic IDs. Market calculations and the brief come in later sprints.
+**Live check passed on 12 December 2026.** [GitHub Actions](https://github.com/harshit234/talent-market-scout/actions/runs/48996578848) verified Gemini tool selection and Adzuna retrieval. One search for Data Analyst in Bangalore returned 50 rows and retained 50 unique listings. The default CLI still runs offline. All 172 automated tests use local responses. Market calculations and the brief come in later sprints.
 
 [Review Sprint 3](docs/sprints/03/README.md) · [Inspect the simulated retrieval trace](docs/sprints/03/trace.json) · [Sprint 2](docs/sprints/02/README.md) · [Sprint 1](docs/sprints/01/README.md) · [Architecture](docs/sprints/00/Talent_Market_Scout_Sprint_0.pdf)
 
@@ -110,7 +110,7 @@ The [47 original cases](docs/sprints/00/Sprint_0_Routing_Cases.csv) drive [tests
 
 ## Current limits
 
-The parser expects `role, location` and recognises a small set of ambiguous phrases. The single-machine CLI serialises writes to one SQLite database. Anyone with access to the database can read its threads. The small title and location dictionaries can miss valid matches. The live path has only been exercised with offline responses. The CLI currently stops at the evidence handoff.
+The parser expects `role, location` and recognises a small set of ambiguous phrases. The single-machine CLI serialises writes to one SQLite database. Anyone with access to the database can read its threads. The small title and location dictionaries can miss valid matches. Live verification covers one role and city. The CLI currently stops at the evidence handoff.
 
 ## Delivery plan
 

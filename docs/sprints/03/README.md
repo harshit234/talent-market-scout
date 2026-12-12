@@ -1,6 +1,8 @@
 # Sprint 3 review · Search and evidence collection
 
-**Ready for offline review.** The application now has an opt-in Gemini and Adzuna path. A clean Python 3.12 environment passed 172 tests. The tests replaced both providers' responses locally. No real listings, paid requests or credentials were used. Account access, provider availability and live data quality remain unverified.
+**Live integration verified on 12 December 2026.** A clean Python 3.12 environment passed 172 offline tests. A separate [GitHub Actions run](https://github.com/harshit234/talent-market-scout/actions/runs/48996578848) used all three repository secrets. Gemini returned a valid tool call for Data Analyst in Bangalore, India. Adzuna returned 50 rows in one search. All 50 passed the automated filters and deduplication. LangGraph reached `ready_for_analysis`.
+
+The [live check](../../../.github/workflows/sprint3-live.yml) uses a one-listing threshold and one page per query. It keeps the entire qualifying page. These counts describe a single sample. No individual listing was manually audited. The workflow publishes only status and counts and retains no listing dataset. It runs on changes to its workflow file on main or via **Actions → Sprint 3 live check → Run workflow** on main. Reruns use provider quota.
 
 [Project setup](../../../README.md) · [Simulated search trace](trace.json) · [Previous review](../02/README.md)
 
@@ -127,6 +129,6 @@ python -m ruff format --check scout tests
 
 The integration test intercepts Google SDK generation and the Adzuna HTTP transport. It approves a plan, retrieves 50 synthetic rows, verifies the query-to-listing links, removes test credentials and reopens the result. The nine Sprint 1 examples and the Sprint 2 conversation also matched the published traces.
 
-**Review boundary.** Real provider access and search quality still require a local run. The limited phrase parser and title dictionary can miss roles, and descriptions may be incomplete. Batch processing, salary normalisation, skill counting and demand measures belong to Sprint 4. Work stops here for review.
+**Review boundary.** Other markets and individual listing quality still need review. The limited phrase parser and title dictionary can miss roles, and descriptions may be incomplete. Batch processing, salary normalisation, skill counting and demand measures belong to Sprint 4. Work stops here for review.
 
 [Adzuna search reference](https://developer.adzuna.com/docs/search) · [LangChain Gemini integration](https://docs.langchain.com/oss/python/integrations/chat/google_generative_ai)
