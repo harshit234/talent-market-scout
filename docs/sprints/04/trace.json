@@ -1,0 +1,608 @@
+{
+  "mode": "offline_fixture",
+  "request": "Data Analyst, Austin, Texas",
+  "trace": [
+    "intake",
+    "scope",
+    "plan",
+    "review_plan",
+    "choose_query",
+    "fetch",
+    "analyse",
+    "extract_skills",
+    "merge_metrics"
+  ],
+  "status": "analysed",
+  "questions": [],
+  "scripted_replies": [],
+  "searches": [
+    {
+      "added_ids": [
+        "fixture:01",
+        "fixture:02",
+        "fixture:03",
+        "fixture:04",
+        "fixture:05",
+        "fixture:06",
+        "fixture:07",
+        "fixture:08",
+        "fixture:09",
+        "fixture:10"
+      ],
+      "stats": {
+        "fetched_at": "2026-07-01T12:00:00+00:00",
+        "pages": 1,
+        "requests": 0,
+        "raw": 10,
+        "invalid": 0,
+        "excluded": 0,
+        "duplicates": 0,
+        "stop": "target"
+      },
+      "query": {
+        "title": "Data Analyst",
+        "location": "Austin, Texas",
+        "days": 30
+      },
+      "received": 10,
+      "added": 10
+    }
+  ],
+  "unique_fixture_ids": 10,
+  "notes": [],
+  "metrics": {
+    "retrieval_partial": false,
+    "demand": {
+      "count": 10,
+      "posting_ids": [
+        "fixture:01",
+        "fixture:02",
+        "fixture:03",
+        "fixture:04",
+        "fixture:05",
+        "fixture:06",
+        "fixture:07",
+        "fixture:08",
+        "fixture:09",
+        "fixture:10"
+      ],
+      "as_of": "2026-07-01T12:00:00+00:00",
+      "dated_ids": [
+        "fixture:01",
+        "fixture:02",
+        "fixture:03",
+        "fixture:04",
+        "fixture:05",
+        "fixture:06",
+        "fixture:07",
+        "fixture:08",
+        "fixture:09",
+        "fixture:10"
+      ],
+      "recent_ids": [
+        "fixture:01",
+        "fixture:02",
+        "fixture:03",
+        "fixture:04",
+        "fixture:05",
+        "fixture:06",
+        "fixture:07"
+      ],
+      "recent_pct": 70.0,
+      "employers": [
+        {
+          "name": "Sample Labs",
+          "count": 4,
+          "posting_ids": [
+            "fixture:01",
+            "fixture:04",
+            "fixture:07",
+            "fixture:10"
+          ]
+        },
+        {
+          "name": "Sample Data",
+          "count": 3,
+          "posting_ids": [
+            "fixture:02",
+            "fixture:05",
+            "fixture:08"
+          ]
+        },
+        {
+          "name": "Sample Metrics",
+          "count": 3,
+          "posting_ids": [
+            "fixture:03",
+            "fixture:06",
+            "fixture:09"
+          ]
+        }
+      ],
+      "unidentified_employer_ids": []
+    },
+    "pay": {
+      "currency": "USD",
+      "period": "annual",
+      "disclosed_ids": [
+        "fixture:01",
+        "fixture:02",
+        "fixture:03",
+        "fixture:04",
+        "fixture:05"
+      ],
+      "disclosure_pct": 50.0,
+      "comparable_ids": [
+        "fixture:01",
+        "fixture:02",
+        "fixture:03",
+        "fixture:04",
+        "fixture:05"
+      ],
+      "comparable_pct": 50.0,
+      "p25": 80000.0,
+      "median": 90000.0,
+      "p75": 100000.0,
+      "observations": [
+        {
+          "source_id": "fixture:01",
+          "disclosed": true,
+          "currency": "USD",
+          "period": "annual",
+          "minimum": 65000.0,
+          "maximum": 75000.0,
+          "multiplier": 1.0,
+          "hours_assumed": false,
+          "annual_midpoint": 70000.0
+        },
+        {
+          "source_id": "fixture:02",
+          "disclosed": true,
+          "currency": "USD",
+          "period": "annual",
+          "minimum": 75000.0,
+          "maximum": 85000.0,
+          "multiplier": 1.0,
+          "hours_assumed": false,
+          "annual_midpoint": 80000.0
+        },
+        {
+          "source_id": "fixture:03",
+          "disclosed": true,
+          "currency": "USD",
+          "period": "annual",
+          "minimum": 85000.0,
+          "maximum": 95000.0,
+          "multiplier": 1.0,
+          "hours_assumed": false,
+          "annual_midpoint": 90000.0
+        },
+        {
+          "source_id": "fixture:04",
+          "disclosed": true,
+          "currency": "USD",
+          "period": "annual",
+          "minimum": 95000.0,
+          "maximum": 105000.0,
+          "multiplier": 1.0,
+          "hours_assumed": false,
+          "annual_midpoint": 100000.0
+        },
+        {
+          "source_id": "fixture:05",
+          "disclosed": true,
+          "currency": "USD",
+          "period": "annual",
+          "minimum": 105000.0,
+          "maximum": 115000.0,
+          "multiplier": 1.0,
+          "hours_assumed": false,
+          "annual_midpoint": 110000.0
+        },
+        {
+          "source_id": "fixture:06",
+          "disclosed": false,
+          "exclusion": "predicted",
+          "hours_assumed": false
+        },
+        {
+          "source_id": "fixture:07",
+          "disclosed": false,
+          "exclusion": "missing",
+          "hours_assumed": false
+        },
+        {
+          "source_id": "fixture:08",
+          "disclosed": false,
+          "exclusion": "missing",
+          "hours_assumed": false
+        },
+        {
+          "source_id": "fixture:09",
+          "disclosed": false,
+          "exclusion": "missing",
+          "hours_assumed": false
+        },
+        {
+          "source_id": "fixture:10",
+          "disclosed": false,
+          "exclusion": "missing",
+          "hours_assumed": false
+        }
+      ]
+    },
+    "skills": {
+      "reviewed_ids": [
+        "fixture:01",
+        "fixture:02",
+        "fixture:03",
+        "fixture:04",
+        "fixture:05",
+        "fixture:06",
+        "fixture:07",
+        "fixture:08",
+        "fixture:09",
+        "fixture:10"
+      ],
+      "failed_ids": [],
+      "coverage_pct": 100.0,
+      "ranking": [
+        {
+          "name": "SQL",
+          "count": 7,
+          "posting_ids": [
+            "fixture:01",
+            "fixture:03",
+            "fixture:04",
+            "fixture:05",
+            "fixture:07",
+            "fixture:08",
+            "fixture:09"
+          ]
+        },
+        {
+          "name": "Python",
+          "count": 6,
+          "posting_ids": [
+            "fixture:01",
+            "fixture:02",
+            "fixture:04",
+            "fixture:06",
+            "fixture:09",
+            "fixture:10"
+          ]
+        },
+        {
+          "name": "Excel",
+          "count": 4,
+          "posting_ids": [
+            "fixture:02",
+            "fixture:03",
+            "fixture:05",
+            "fixture:08"
+          ]
+        },
+        {
+          "name": "Power BI",
+          "count": 4,
+          "posting_ids": [
+            "fixture:02",
+            "fixture:03",
+            "fixture:06",
+            "fixture:10"
+          ]
+        },
+        {
+          "name": "PostgreSQL",
+          "count": 3,
+          "posting_ids": [
+            "fixture:01",
+            "fixture:04",
+            "fixture:07"
+          ]
+        }
+      ]
+    }
+  },
+  "batches": {
+    "batch-0001": {
+      "posting_ids": [
+        "fixture:01",
+        "fixture:02",
+        "fixture:03",
+        "fixture:04",
+        "fixture:05",
+        "fixture:06",
+        "fixture:07",
+        "fixture:08",
+        "fixture:09",
+        "fixture:10"
+      ],
+      "matches": [
+        {
+          "source_id": "fixture:01",
+          "skill": "Python",
+          "field": "description",
+          "start": 5,
+          "quote": "Python"
+        },
+        {
+          "source_id": "fixture:01",
+          "skill": "SQL",
+          "field": "description",
+          "start": 0,
+          "quote": "SQL"
+        },
+        {
+          "source_id": "fixture:01",
+          "skill": "PostgreSQL",
+          "field": "description",
+          "start": 13,
+          "quote": "Postgres"
+        },
+        {
+          "source_id": "fixture:02",
+          "skill": "Python",
+          "field": "description",
+          "start": 0,
+          "quote": "Python"
+        },
+        {
+          "source_id": "fixture:02",
+          "skill": "Excel",
+          "field": "description",
+          "start": 8,
+          "quote": "Excel"
+        },
+        {
+          "source_id": "fixture:02",
+          "skill": "Power BI",
+          "field": "description",
+          "start": 15,
+          "quote": "PowerBI"
+        },
+        {
+          "source_id": "fixture:03",
+          "skill": "SQL",
+          "field": "description",
+          "start": 10,
+          "quote": "SQL"
+        },
+        {
+          "source_id": "fixture:03",
+          "skill": "Excel",
+          "field": "description",
+          "start": 15,
+          "quote": "Excel"
+        },
+        {
+          "source_id": "fixture:03",
+          "skill": "Power BI",
+          "field": "description",
+          "start": 0,
+          "quote": "Power BI"
+        },
+        {
+          "source_id": "fixture:04",
+          "skill": "Python",
+          "field": "description",
+          "start": 17,
+          "quote": "Python"
+        },
+        {
+          "source_id": "fixture:04",
+          "skill": "SQL",
+          "field": "description",
+          "start": 12,
+          "quote": "SQL"
+        },
+        {
+          "source_id": "fixture:04",
+          "skill": "PostgreSQL",
+          "field": "description",
+          "start": 0,
+          "quote": "PostgreSQL"
+        },
+        {
+          "source_id": "fixture:05",
+          "skill": "SQL",
+          "field": "description",
+          "start": 7,
+          "quote": "SQL"
+        },
+        {
+          "source_id": "fixture:05",
+          "skill": "Excel",
+          "field": "description",
+          "start": 0,
+          "quote": "Excel"
+        },
+        {
+          "source_id": "fixture:06",
+          "skill": "Python",
+          "field": "description",
+          "start": 10,
+          "quote": "Python"
+        },
+        {
+          "source_id": "fixture:06",
+          "skill": "Power BI",
+          "field": "description",
+          "start": 0,
+          "quote": "Power BI"
+        },
+        {
+          "source_id": "fixture:07",
+          "skill": "SQL",
+          "field": "description",
+          "start": 0,
+          "quote": "SQL"
+        },
+        {
+          "source_id": "fixture:07",
+          "skill": "PostgreSQL",
+          "field": "description",
+          "start": 5,
+          "quote": "Postgres"
+        },
+        {
+          "source_id": "fixture:08",
+          "skill": "SQL",
+          "field": "description",
+          "start": 0,
+          "quote": "SQL"
+        },
+        {
+          "source_id": "fixture:08",
+          "skill": "Excel",
+          "field": "description",
+          "start": 5,
+          "quote": "Excel"
+        },
+        {
+          "source_id": "fixture:09",
+          "skill": "Python",
+          "field": "description",
+          "start": 0,
+          "quote": "Python"
+        },
+        {
+          "source_id": "fixture:09",
+          "skill": "SQL",
+          "field": "description",
+          "start": 8,
+          "quote": "SQL"
+        },
+        {
+          "source_id": "fixture:10",
+          "skill": "Python",
+          "field": "description",
+          "start": 0,
+          "quote": "Python"
+        },
+        {
+          "source_id": "fixture:10",
+          "skill": "Power BI",
+          "field": "description",
+          "start": 8,
+          "quote": "PowerBI"
+        }
+      ],
+      "attempts": 1,
+      "truncated_ids": [],
+      "rejected": 0
+    }
+  },
+  "listings": [
+    {
+      "source_id": "fixture:01",
+      "title": "Data Analyst",
+      "location": "Austin, Texas",
+      "employer": "Sample Labs",
+      "posted_at": "2026-06-30T12:00:00+00:00",
+      "description": "SQL, Python, Postgres, PostgreSQL",
+      "salary_min": 65000.0,
+      "salary_max": 75000.0,
+      "salary_is_predicted": false,
+      "salary_currency": "USD",
+      "salary_period": "annual"
+    },
+    {
+      "source_id": "fixture:02",
+      "title": "Data Analyst",
+      "location": "Austin, Texas",
+      "employer": "Sample Data",
+      "posted_at": "2026-06-29T12:00:00+00:00",
+      "description": "Python, Excel, PowerBI",
+      "salary_min": 75000.0,
+      "salary_max": 85000.0,
+      "salary_is_predicted": false,
+      "salary_currency": "USD",
+      "salary_period": "annual"
+    },
+    {
+      "source_id": "fixture:03",
+      "title": "Data Analyst",
+      "location": "Austin, Texas",
+      "employer": "Sample Metrics",
+      "posted_at": "2026-06-28T12:00:00+00:00",
+      "description": "Power BI, SQL, Excel",
+      "salary_min": 85000.0,
+      "salary_max": 95000.0,
+      "salary_is_predicted": false,
+      "salary_currency": "USD",
+      "salary_period": "annual"
+    },
+    {
+      "source_id": "fixture:04",
+      "title": "Data Analyst",
+      "location": "Austin, Texas",
+      "employer": "Sample Labs",
+      "posted_at": "2026-06-27T12:00:00+00:00",
+      "description": "PostgreSQL, SQL, Python",
+      "salary_min": 95000.0,
+      "salary_max": 105000.0,
+      "salary_is_predicted": false,
+      "salary_currency": "USD",
+      "salary_period": "annual"
+    },
+    {
+      "source_id": "fixture:05",
+      "title": "Data Analyst",
+      "location": "Austin, Texas",
+      "employer": "Sample Data",
+      "posted_at": "2026-06-26T12:00:00+00:00",
+      "description": "Excel, SQL, SQL",
+      "salary_min": 105000.0,
+      "salary_max": 115000.0,
+      "salary_is_predicted": false,
+      "salary_currency": "USD",
+      "salary_period": "annual"
+    },
+    {
+      "source_id": "fixture:06",
+      "title": "Data Analyst",
+      "location": "Austin, Texas",
+      "employer": "Sample Metrics",
+      "posted_at": "2026-06-25T12:00:00+00:00",
+      "description": "Power BI, Python",
+      "salary_min": 125000.0,
+      "salary_max": 135000.0,
+      "salary_is_predicted": true,
+      "salary_currency": "USD",
+      "salary_period": "annual"
+    },
+    {
+      "source_id": "fixture:07",
+      "title": "Data Analyst",
+      "location": "Austin, Texas",
+      "employer": "Sample Labs",
+      "posted_at": "2026-06-24T12:00:00+00:00",
+      "description": "SQL, Postgres"
+    },
+    {
+      "source_id": "fixture:08",
+      "title": "Data Analyst",
+      "location": "Austin, Texas",
+      "employer": "Sample Data",
+      "posted_at": "2026-06-23T12:00:00+00:00",
+      "description": "SQL, Excel"
+    },
+    {
+      "source_id": "fixture:09",
+      "title": "Data Analyst",
+      "location": "Austin, Texas",
+      "employer": "Sample Metrics",
+      "posted_at": "2026-06-22T12:00:00+00:00",
+      "description": "Python, SQL"
+    },
+    {
+      "source_id": "fixture:10",
+      "title": "Data Analyst",
+      "location": "Austin, Texas",
+      "employer": "Sample Labs",
+      "posted_at": "2026-06-21T12:00:00+00:00",
+      "description": "Python, PowerBI"
+    }
+  ]
+}

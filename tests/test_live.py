@@ -358,3 +358,85 @@ def example_trace(rig, db):
 def test_documented_offline_trace(rig, tmp_path):
     path = Path(__file__).resolve().parents[1] / "docs/sprints/03/trace.json"
     assert example_trace(rig, tmp_path / "trace.sqlite") == json.loads(path.read_text())
+
+
+def test_sprint4_structured_sdk_approval_and_readback(cli, monkeypatch):
+    """Only the selector gets tools. Only row numbers and excerpts reach the extractor."""
+    for key in REQUIRED:
+        monkeypatch.setenv(key, "private-simulation")
+    events = []
+    payloads = []
+
+    def generate(self, *, model, contents, config, **kwargs):
+        if config.tools:
+            events.append("select")
+            part = types.Part.from_function_call(name="search_jobs", args=ARGS)
+        else:
+            events.append("extract")
+            payloads.append(json.loads(contents[0].parts[0].text))
+            part = types.Part.from_text(
+                text=json.dumps({"rows": [{"row": 0, "skills": ["SQL", "Python", "FORGED"]}]})
+            )
+        return types.GenerateContentResponse(
+            candidates=[
+                types.Candidate(
+                    content=types.Content(role="model", parts=[part]), finish_reason="STOP"
+                )
+            ]
+        )
+
+    def handle(self, request):
+        events.append("fetch")
+        rows = [
+            listing(
+                1,
+                created=(datetime.now(UTC) - timedelta(days=1)).isoformat(),
+                description="SQL and Python. Salary: 8-12 LPA.",
+            )
+        ]
+        return httpx.Response(200, json={"results": rows})
+
+    monkeypatch.setattr(models.Models, "generate_content", generate)
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", handle)
+    flags = ("--live", "--country", "in")
+    start = json.loads(cli(*flags, "--request", REQUEST, "--review", "--analyse", "--json"))
+    assert start["analysis_requested"] and "metrics" not in start and not events
+    done = json.loads(
+        cli(
+            *flags,
+            "--resume",
+            start["thread_id"],
+            "--interrupt-id",
+            start["interrupt_id"],
+            "--reply",
+            '{"action":"edit","target":1}',
+            "--json",
+        )
+    )
+    assert events == ["select", "fetch", "extract"] and done["status"] == "analysed"
+    assert payloads == [
+        [
+            {
+                "row": 0,
+                "title": "Data Analyst",
+                "description": "SQL and Python. Salary: 8-12 LPA.",
+            }
+        ]
+    ]
+    assert done["batches"]["batch-0001"]["rejected"] == 1
+    assert done["metrics"]["pay"]["median"] == 1_000_000
+    assert done["metrics"]["pay"]["currency"] == "INR"
+    assert [f["name"] for f in done["metrics"]["skills"]["ranking"]] == ["Python", "SQL"]
+    for key in REQUIRED:
+        monkeypatch.delenv(key)
+    assert "private-simulation" not in str(done)
+    assert json.loads(cli("--show", start["thread_id"], "--json")) == done
+    assert "INR median" in cli("--show", start["thread_id"])
+    assert events == ["select", "fetch", "extract"]
+
+
+@pytest.mark.parametrize(
+    "args", [("--request", REQUEST), ("--demo", "clear"), ("--show", "unknown")]
+)
+def test_reject_analysis_flag_when_it_would_be_ignored(cli, args):
+    assert "requires a new" in cli("--analyse", *args, failure=True)
