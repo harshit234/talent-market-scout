@@ -1,4 +1,4 @@
-"""Run deterministic offline scenarios and show the nodes LangGraph actually visited."""
+"""Run scripted scenarios or checkpointed offline and live sessions."""
 
 import argparse
 from dataclasses import dataclass
@@ -101,7 +101,7 @@ def main() -> None:
     scenarios = demos()
     parser = argparse.ArgumentParser(
         prog="talent-scout",
-        description="Talent Market Scout | Checkpointed human input with offline job fixtures.",
+        description="Offline by default. Opt in to Gemini and Adzuna with --live.",
     )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--demo", choices=scenarios, help="Run a scripted demo (default: clear).")
@@ -110,6 +110,15 @@ def main() -> None:
     )
     mode.add_argument("--resume", metavar="THREAD", help="Continue a saved conversation.")
     mode.add_argument("--show", metavar="THREAD", help="Read a thread without resuming.")
+    mode.add_argument(
+        "--check-config", action="store_true", help="Check local settings without connecting."
+    )
+    parser.add_argument(
+        "--live", action="store_true", help="Use Gemini and Adzuna for a request or resume."
+    )
+    parser.add_argument(
+        "--country", choices=("in", "us", "gb"), help="Adzuna country for --live."
+    )
     parser.add_argument(
         "--review", action="store_true", help="Require plan approval before search."
     )
@@ -120,6 +129,10 @@ def main() -> None:
     parser.add_argument("--reply", help="JSON object for the pending prompt.")
     parser.add_argument("--json", action="store_true", help="Print a machine-readable trace.")
     args = parser.parse_args()
+    if args.live != (args.country is not None):
+        parser.error("use --live and --country together")
+    if args.live and args.request is None and args.resume is None:
+        parser.error("--live requires --request or --resume")
     if any(value is not None for value in (args.request, args.resume, args.show)):
         session_command(parser, args)
         return
@@ -127,6 +140,19 @@ def main() -> None:
         value is not None for value in (args.db, args.reply, args.interrupt_id)
     ):
         parser.error("session options require --request, --resume or --show")
+    if args.check_config:
+        from .live import settings
+
+        try:
+            settings()
+        except ValueError as exc:
+            parser.error(str(exc))
+        print(
+            '{"configured": true, "connected": false}'
+            if args.json
+            else "Required settings are present. No connection or credential test performed."
+        )
+        return
     report = run_demo(scenarios[args.demo or "clear"])
     if args.json:
         print(report.model_dump_json(indent=2, exclude_none=True))

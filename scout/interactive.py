@@ -3,10 +3,12 @@
 import argparse
 import json
 import sqlite3
+from contextlib import ExitStack
 from pathlib import Path
 
 from filelock import Timeout
 
+from .graph import Steps
 from .offline import OfflineSteps, sample
 from .sessions import SessionError, Sessions, Turn
 from .state import RunPolicy
@@ -22,9 +24,30 @@ def display(turn: Turn) -> None:
         print(f"Target     {turn.plan.target} unique postings")
         for query in turn.plan.queries:
             print(f"Query      {query.title} | {query.location} | {query.days} days")
-    print(
-        f"Searches   {len(turn.searches)} simulated | {turn.unique_records} unique fixture IDs"
-    )
+    if turn.country:
+        print(f"Source     Adzuna ({turn.country.upper()}) | {turn.unique_records} listings")
+        for search in turn.searches:
+            stats = search.stats
+            if stats:
+                print(
+                    f"Search     {search.query.title} | {search.query.days} days"
+                    f" | {search.query.order}"
+                    f" | {stats.pages} pages | {stats.raw} received | {stats.invalid} invalid"
+                    f" | {stats.excluded} out of scope | {stats.duplicates} duplicates"
+                    f" | {search.added} new | {stats.stop}"
+                )
+        for ad in (turn.listings or [])[:3]:
+            print(
+                f"Listing    {ad.title} | {ad.employer or 'Unknown employer'}"
+                f" | {ad.url or ad.source_id}"
+            )
+        if turn.listings:
+            print("Use --show with this thread ID and --json to inspect all listings.")
+    else:
+        print(
+            f"Searches   {len(turn.searches)} simulated | "
+            f"{turn.unique_records} unique fixture IDs"
+        )
     for note in turn.notes:
         print(f"Note       {note}")
 
@@ -53,7 +76,11 @@ def collect(turn: Turn) -> dict[str, object]:
 
 
 def converse(sessions: Sessions, turn: Turn, database: Path) -> None:
-    print("OFFLINE SEARCH | Real human input, synthetic job IDs. No network calls.")
+    flags = f" --live --country {turn.country}" if turn.country else ""
+    if turn.country:
+        print("LIVE SEARCH | Gemini selects queries. Adzuna supplies listings.")
+    else:
+        print("OFFLINE SEARCH | Real human input, synthetic job IDs. No network calls.")
     display(turn)
     while turn.interrupt_id:
         print("Type :pause to leave this prompt for later.")
@@ -62,7 +89,7 @@ def converse(sessions: Sessions, turn: Turn, database: Path) -> None:
         except (KeyboardInterrupt, EOFError):
             print(
                 f"Pending prompt saved. Unsubmitted text is discarded.\n"
-                f'python -m scout --resume {turn.thread_id} --db "{database}"'
+                f'python -m scout --resume {turn.thread_id}{flags} --db "{database}"'
             )
             return
         except ValueError:
@@ -88,32 +115,40 @@ def session_command(parser: argparse.ArgumentParser, args: argparse.Namespace) -
         parser.error("use --show to read a prompt or supply --interrupt-id and --reply")
 
     database = args.db or DEFAULT_DB
-    steps = OfflineSteps(
-        results=(sample(*range(1, 51)), sample(50, 51, 52)), extend_window=True
-    )
-    sessions = Sessions(database, steps)
     try:
-        if args.request is not None:
-            turn = sessions.start(args.request, policy=RunPolicy(review_required=args.review))
-        elif supplied:
-            payload = json.loads(args.reply)
-            if not isinstance(payload, dict):
-                parser.error("--reply must be a JSON object")
-            turn = sessions.resume(args.resume, args.interrupt_id, payload)
-        else:
-            turn = sessions.read(args.show if args.show is not None else args.resume)
+        with ExitStack() as stack:
+            steps: Steps
+            if args.live:
+                from .live import live_steps
 
-        if args.json:
-            print(
-                json.dumps(
-                    {"mode": "offline_fixture", **turn.model_dump(mode="json")}, indent=2
+                steps = stack.enter_context(live_steps(args.country))
+            else:
+                steps = OfflineSteps(
+                    results=(sample(*range(1, 51)), sample(50, 51, 52)), extend_window=True
                 )
-            )
-        elif args.show is not None or supplied:
-            display(turn)
-            for q in turn.questions:
-                print(f"Question   {q.prompt}")
-        else:
-            converse(sessions, turn, database)
+            sessions = Sessions(database, steps)
+            if args.request is not None:
+                turn = sessions.start(
+                    args.request, policy=RunPolicy(review_required=args.review)
+                )
+            elif supplied:
+                payload = json.loads(args.reply)
+                if not isinstance(payload, dict):
+                    parser.error("--reply must be a JSON object")
+                turn = sessions.resume(args.resume, args.interrupt_id, payload)
+            else:
+                turn = sessions.read(args.show if args.show is not None else args.resume)
+
+            if args.resume is not None and turn.country != steps.market():
+                raise SessionError("Use the original retrieval mode and country to resume.")
+            if args.json:
+                mode = "live_adzuna" if turn.country else "offline_fixture"
+                print(json.dumps({"mode": mode, **turn.model_dump(mode="json")}, indent=2))
+            elif args.show is not None or supplied:
+                display(turn)
+                for q in turn.questions:
+                    print(f"Question   {q.prompt}")
+            else:
+                converse(sessions, turn, database)
     except (ValueError, OSError, sqlite3.Error, Timeout) as exc:
         parser.error(str(exc))
