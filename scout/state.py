@@ -32,7 +32,13 @@ class Record(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
 
-class RunPolicy(Record):
+class Preferences(Record):
+    seniority: Literal["Junior", "Senior", "Lead", "Principal"] | None = None
+    work_mode: Literal["Remote", "Hybrid", "On-site"] | None = None
+    currency: Literal["GBP", "INR", "USD"] | None = None
+
+
+class RunPolicy(Preferences):
     analyse: bool = False
     brief: bool = False
     country: Market | None = None
@@ -41,12 +47,9 @@ class RunPolicy(Record):
     window_days: PositiveInt = 30
 
 
-class HiringRequest(Record):
+class HiringRequest(Preferences):
     role: Text | None = None
     location: Text | None = None
-    seniority: Text | None = None
-    work_mode: Text | None = None
-    currency: Text | None = None
 
 
 class Question(Record):

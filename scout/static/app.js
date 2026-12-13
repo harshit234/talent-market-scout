@@ -387,7 +387,7 @@ function dashboard(run) {
       <footer>${
         b.mode === "offline_fixture"
           ? "Synthetic sample · For demonstration only"
-          : "Source · Adzuna job listings"
+          : html`<a href="https://www.adzuna.co.uk/" target="_blank" rel="noopener noreferrer">The Adzuna API</a>`
       } ${action("method", "How we calculate these figures", null, "text-btn")}</footer>
     </div>`;
 }
@@ -403,9 +403,22 @@ function requestForm() {
       <div id="live-options" hidden><label>Country<select name="country">
         <option value="in">India</option><option value="us">United States</option>
         <option value="gb">United Kingdom</option></select></label>
+        <div class="fields">
+          <label>Seniority<select name="seniority">
+            <option value="">Any level</option><option>Junior</option><option>Senior</option>
+            <option>Lead</option><option>Principal</option>
+          </select></label>
+          <label>Work mode<select name="work_mode">
+            <option value="">Any mode</option><option>Remote</option>
+            <option>Hybrid</option><option>On-site</option>
+          </select></label>
+        </div>
+        <label>Compare pay in<select name="currency">
+          <option value="">Local currency</option><option>GBP</option><option>INR</option><option>USD</option>
+        </select></label>
         <p class="hint">${
           state.live
-            ? "Live searches use provider quota. Keep personal information out of your request."
+            ? "Seniority and work mode must appear in the job title. Pay stays in its original currency. Live searches use provider quota."
             : "Live search needs server credentials. Configure GEMINI_API_KEY, ADZUNA_APP_ID and ADZUNA_APP_KEY in your local .env, then reopen this workspace."
         }</p>
       </div>
@@ -438,6 +451,7 @@ function decision(t) {
         : plan
           ? html`<form id="plan">
         <h3>${t.request.role} · ${t.request.location}</h3>
+        ${t.request.currency ? html`<p>Compare ${t.request.currency} only, without currency conversion.</p>` : ""}
         <p>No searches yet. You can edit the plan before approval.</p>
         <div class="fields"><label>Target postings<input type="number" required min="1" name="target" value="${t.plan.target}"></label>
           <label>Lookback in days<input type="number" required min="1" max="60" name="days" value="${first.days}"></label></div>
@@ -650,7 +664,11 @@ document.addEventListener("click", async (event) => {
       dialog(requestForm());
       $("#mode").value = t.country ? "live" : "";
       $("#mode").dispatchEvent(new Event("change", { bubbles: true }));
-      if (t.country) $("#start [name=country]").value = t.country;
+      if (t.country) {
+        $("#start [name=country]").value = t.country;
+        for (const name of ["seniority", "work_mode", "currency"])
+          $("#start").elements.namedItem(name).value = t.request[name] || "";
+      }
       $("#start [name=request]").value = t.request.role + ", " + t.request.location;
       $("#start [name=review]").checked = true;
       $("#start [name=review]").disabled = true;
@@ -742,7 +760,8 @@ document.addEventListener("submit", async (e) => {
     values = Object.fromEntries(new FormData(f));
   const error = f.querySelector(".form-error");
   error.textContent = "";
-  if (Object.entries(values).some(([k, v]) => k !== "mode" && !v.trim())) {
+  const optional = ["mode", "seniority", "work_mode", "currency"];
+  if (Object.entries(values).some(([k, v]) => !optional.includes(k) && !v.trim())) {
     error.textContent = "Enter a value for each required field.";
     return;
   }
@@ -751,6 +770,9 @@ document.addEventListener("submit", async (e) => {
       request: values.request,
       review: f.elements.review.checked,
       country: values.mode ? values.country : null,
+      seniority: (values.mode && values.seniority) || null,
+      work_mode: (values.mode && values.work_mode) || null,
+      currency: (values.mode && values.currency) || null,
     };
     return waitFor(payload.review ? "Preparing plan…" : "Running workflow…", async () =>
       showRun(await api("runs", payload)),

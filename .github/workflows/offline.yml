@@ -1,0 +1,47 @@
+name: Offline verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scout/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'samples/**'
+      - 'requirements-dev.txt'
+      - 'pyproject.toml'
+      - '.github/workflows/offline.yml'
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Follow the documented installation
+        run: python -m pip install -q -r requirements-dev.txt
+      - name: Check both live snapshots and the offline suite
+        run: |
+          python -Werror -m pytest -q
+          python -m ruff check scout scripts tests
+          python -m ruff format --check scout scripts tests
+          python -m mypy scout scripts
+      - name: Test the installed dashboard outside the checkout
+        run: |
+          python -m pip install -q --no-deps .
+          python -m pip install -q playwright==1.62.0
+          cd "$RUNNER_TEMP"
+          python -m scout.web &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl -fsS --retry 15 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/ -o /dev/null
+          python "$GITHUB_WORKSPACE/tests/browser_smoke.py" --chromium "$(command -v google-chrome)"

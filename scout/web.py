@@ -32,6 +32,7 @@ from .state import (
     Market,
     MarketMetrics,
     Posting,
+    Preferences,
     Record,
     RunPolicy,
 )
@@ -44,7 +45,7 @@ type ShortText = Annotated[
 ]
 
 
-class Start(Record):
+class Start(Preferences):
     request: ShortText
     country: Market | None = None
     review: bool = True
@@ -248,10 +249,17 @@ def create_app(root: Path = Path(".scout/web"), *, public_host: str | None = Non
 
     @app.post("/api/runs")
     def start(request: Request, body: Start) -> dict[str, object]:
+        if not body.country and (body.currency or body.work_mode or body.seniority):
+            raise HTTPException(422, "Choose Live to set search preferences.")
         db = workspace(root, request)
         with adapter(body.country) as steps:
             policy = RunPolicy(
-                target=50 if body.country else 10, brief=True, review_required=body.review
+                target=50 if body.country else 10,
+                brief=True,
+                review_required=body.review,
+                seniority=body.seniority,
+                work_mode=body.work_mode,
+                currency=body.currency,
             )
             turn = Sessions(db, steps).start(body.request, policy=policy)
         return result(db, turn)

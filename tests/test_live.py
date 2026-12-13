@@ -653,3 +653,53 @@ def test_outage_after_a_full_page_preserves_evidence_and_never_broadens(rig, fai
     assert "private" not in b.model_dump_json()
     legacy = b.model_dump(mode="json", exclude={"comparison_currency"})
     assert type(b).model_validate(legacy).summary == b.summary
+
+
+def test_preferences_survive_a_pause_and_control_title_and_pay(rig, tmp_path):
+    steps, invoke, pages, sent = rig
+    db = tmp_path / "run.sqlite"
+    policy = RunPolicy(
+        target=1,
+        brief=True,
+        review_required=True,
+        seniority="Senior",
+        work_mode="Remote",
+        currency="USD",
+    )
+    waiting = Sessions(db, steps).start("Engineer, Texas", policy=policy)
+    plan = Sessions(db, steps).resume(
+        waiting.thread_id,
+        waiting.interrupt_id,
+        {"role": "Data Analyst", "location": "Bangalore"},
+    )
+    assert not sent and plan.status == "review_required"
+    assert plan.request.currency == "USD"
+    assert [q.title for q in plan.plan.queries] == [
+        "Data Analyst Senior Remote",
+        "analytics specialist Senior Remote",
+        "Data Analyst Senior Remote",
+    ]
+    invoke.return_value = message(title=plan.plan.queries[0].title)
+    pages.append(
+        [
+            listing(1, title="Senior Data Analyst"),
+            listing(
+                2,
+                title="Senior Data Analyst (Remote)",
+                description="SQL. Salary: USD 90000 per year.",
+            ),
+            listing(
+                3, title="Remote Senior Data Analyst", description="SQL. Salary: 8-12 LPA."
+            ),
+        ]
+    )
+    steps.model.with_structured_output.return_value.invoke.side_effect = [
+        {"rows": [{"row": 0, "skills": ["SQL"]}, {"row": 1, "skills": ["SQL"]}]},
+        {"highlights": ["skill.1"]},
+    ]
+    done = Sessions(db, steps).resume(plan.thread_id, plan.interrupt_id, {"action": "approve"})
+    assert done.status == "brief_ready" and done.unique_records == 2
+    assert done.metrics.pay.median == 90000 and done.brief.comparison_currency == "USD"
+    assert len(done.metrics.pay.comparable_ids) == 1
+    assert done.brief.recommendations.salary_band is None
+    assert Sessions(db, steps).read(done.thread_id).brief == done.brief

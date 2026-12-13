@@ -109,6 +109,15 @@ def build_graph(
 
     def scope(state: ScoutState) -> Update:
         request = steps.interpret(state["raw_request"], tuple(state["answers"]))
+        policy = state["policy"]
+        if policy.country:
+            request = request.model_copy(
+                update={
+                    "seniority": policy.seniority,
+                    "work_mode": policy.work_mode,
+                    "currency": policy.currency,
+                }
+            )
         questions = []
         if not request.role:
             questions.append(
@@ -251,7 +260,7 @@ def build_graph(
             dt for a in state["attempts"] if a.stats and (dt := timestamp(a.stats.fetched_at))
         ]
         # The offline analysis fixture is denominated in USD.
-        currency = MARKET_CURRENCY[state["policy"].country or "us"]
+        currency = state["request"].currency or MARKET_CURRENCY[state["policy"].country or "us"]
         partial = state["status"] == "partial_evidence"
         try:
             metrics = aggregate(

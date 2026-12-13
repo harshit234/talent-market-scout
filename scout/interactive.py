@@ -53,6 +53,8 @@ def display(turn: Turn) -> None:
     print(f"Status     {turn.status}")
     if turn.plan:
         print(f"Target     {turn.plan.target} unique postings")
+        if turn.request.currency:
+            print(f"Pay        Compare {turn.request.currency} only, without conversion")
         for query in turn.plan.queries:
             print(f"Query      {query.title} | {query.location} | {query.days} days")
     if turn.country:
@@ -169,7 +171,12 @@ def session_command(parser: argparse.ArgumentParser, args: argparse.Namespace) -
                 turn = sessions.start(
                     args.request,
                     policy=RunPolicy(
-                        review_required=args.review, analyse=args.analyse, brief=args.brief
+                        review_required=args.review,
+                        analyse=args.analyse,
+                        brief=args.brief,
+                        seniority=args.seniority,
+                        work_mode=args.work_mode,
+                        currency=args.currency,
                     ),
                 )
             elif supplied:

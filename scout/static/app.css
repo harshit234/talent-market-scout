@@ -965,6 +965,9 @@ input[type="checkbox"] {
   line-height: 1.5;
   margin: 0;
 }
+#live-options .fields {
+  margin: 14px 0;
+}
 #live-options .hint {
   margin-top: 10px;
 }

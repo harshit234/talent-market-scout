@@ -196,7 +196,7 @@ def checked_metrics(state: ScoutState) -> MarketMetrics:
     expected = aggregate(
         state["postings"],
         state["batches"],
-        currency=MARKET_CURRENCY[state["policy"].country or "us"],
+        currency=state["request"].currency or MARKET_CURRENCY[state["policy"].country or "us"],
         as_of=max(times, default=None),
         partial=partial,
     )
@@ -248,6 +248,13 @@ def make_brief(state: ScoutState, select: Selector | None = None) -> MarketBrief
         "The suggested title follows the confirmed request. Skills count once per reviewed ad.",
         "Pay uses fixed amounts or range midpoints in one currency. Estimates are excluded.",
     ]
+    request = state["request"]
+    if request.seniority or request.work_mode:
+        assumptions.append(
+            "Seniority and work mode match title words only. Some ads omit these terms."
+        )
+    if request.currency:
+        assumptions.append(f"Compared {request.currency} only. No exchange rates were applied.")
     notes = RunNotes(
         requested=state["raw_request"],
         questions=[

@@ -157,6 +157,9 @@ def main() -> None:
     parser.add_argument(
         "--country", choices=("in", "us", "gb"), help="Adzuna country for --live."
     )
+    parser.add_argument("--seniority", choices=("Junior", "Senior", "Lead", "Principal"))
+    parser.add_argument("--work-mode", choices=("Remote", "Hybrid", "On-site"))
+    parser.add_argument("--currency", choices=("GBP", "USD", "INR"))
     parser.add_argument(
         "--review", action="store_true", help="Require plan approval before search."
     )
@@ -184,6 +187,8 @@ def main() -> None:
         help="Write brief.md and brief.json for a completed brief.",
     )
     args = parser.parse_args()
+    if (args.seniority or args.work_mode or args.currency) and not (args.live and args.request):
+        parser.error("preferences require a new --live --request")
     if args.brief and (not args.live or args.request is None):
         parser.error("--brief requires a new --live --request. Use --demo brief offline.")
     if args.export and not (

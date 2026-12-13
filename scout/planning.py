@@ -26,6 +26,18 @@ def proposed_queries(request: HiringRequest, days: int) -> tuple[JobsQuery, ...]
         queries.append(JobsQuery(title=alternative, location=request.location, days=days))
     if days < 60:
         queries.append(JobsQuery(title=role, location=request.location, days=60))
+    # Apply explicit title terms on every round, including alternatives.
+    if request.seniority or request.work_mode:
+        scoped = []
+        for query in queries:
+            words = query.title.casefold().split()
+            terms = [
+                t
+                for t in (request.seniority, request.work_mode)
+                if t and t.casefold() not in words
+            ]
+            scoped.append(query.model_copy(update={"title": " ".join([query.title, *terms])}))
+        return tuple(scoped)
     return tuple(queries)
 
 
