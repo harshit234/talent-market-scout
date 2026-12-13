@@ -617,3 +617,39 @@ def test_live_web_approval_trace_and_readback(rig, tmp_path, monkeypatch):
         assert c.get(path).json() == done
         assert c.get(path + "/brief.json").json() == done["brief"]
         assert len(sent) == 1 and predict.call_count == 2
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        httpx.Response(429, headers={"Retry-After": "30"}),
+        httpx.Response(403),
+        httpx.Response(200, content=b"not JSON"),
+        [{"invalid": True}],
+    ],
+)
+def test_outage_after_a_full_page_preserves_evidence_and_never_broadens(rig, failure):
+    steps, invoke, pages, sent = rig
+    invoke.return_value = message()
+    pages.extend([[listing(i, description="SQL") for i in range(50)], failure])
+
+    def model(messages):
+        data = json.loads(messages[-1].content)
+        if isinstance(data, list):
+            return {"rows": [{"row": x["row"], "skills": ["SQL"]} for x in data]}
+        return {"highlights": ["skill.1"]}
+
+    steps.model.with_structured_output.return_value.invoke.side_effect = model
+    state = build_graph(steps, RunPolicy(brief=True, target=80)).invoke(
+        {"raw_request": REQUEST}
+    )
+    assert len(sent) == 2 and invoke.call_count == 1 and state["round_index"] == 0
+    assert state["status"] == "partial_brief"
+    b = state["brief"]
+    assert b.run_notes.searches[0].failed and len(b.sources) == 50
+    assert b.run_notes.skill_rows_reviewed == 50
+    assert b.insights[0].confidence == "Medium"
+    assert b.comparison_currency == "INR"
+    assert "private" not in b.model_dump_json()
+    legacy = b.model_dump(mode="json", exclude={"comparison_currency"})
+    assert type(b).model_validate(legacy).summary == b.summary

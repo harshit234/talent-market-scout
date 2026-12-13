@@ -259,3 +259,28 @@ def test_fingerprint_separates_country_window_and_location_but_not_sort():
         )
         == 4
     )
+
+
+def test_malformed_later_page_preserves_earlier_records_as_partial():
+    result, sent, waits = run([row(i) for i in range(50)], [{"title": None}] * 50, target=100)
+    assert result.stats.stop == "error" and result.error
+    assert len(result.postings) == 50 and result.stats.invalid == 50
+    assert len(sent) == 2 and not waits
+
+
+def test_unpaired_surrogate_in_provider_copy_cannot_break_utf8_or_checkpoints():
+    import json
+
+    response = httpx.Response(
+        200, content=json.dumps({"results": [row(description="SQL\ud800 Python")]}).encode()
+    )
+    result, _, _ = run(response)
+    assert result.postings[0].description == "SQL Python"
+    assert "SQL Python" in result.model_dump_json()
+
+
+def test_corrupt_nested_payload_is_a_source_failure_without_retry():
+    response = httpx.Response(200, content=b"[" * 4000 + b"]" * 4000)
+    result, sent, waits = run(response)
+    assert result.error and result.stats.stop == "error"
+    assert len(sent) == 1 and not waits
