@@ -1,0 +1,94 @@
+{
+  "source": "The Adzuna API",
+  "source_url": "https://www.adzuna.com/",
+  "country": "us",
+  "request": "Engineer, Texas",
+  "statuses": [
+    "clarification_required",
+    "partial_brief"
+  ],
+  "questions": [
+    {
+      "question": "Which role or discipline do you mean?",
+      "answer": "Data Engineer"
+    },
+    {
+      "question": "Which city or wider area should we search?",
+      "answer": "Austin, Texas"
+    }
+  ],
+  "searches_before_reply": 0,
+  "searches": [
+    {
+      "query_fingerprint": "bf2df2ed657c8eae5158927f9cd54e47af1c0090f31648d188cf96b05ae7ace6",
+      "added_ids": [
+        "adzuna:5992114170",
+        "adzuna:5992638421",
+        "adzuna:5987965859",
+        "adzuna:5979277317",
+        "adzuna:6002609347",
+        "adzuna:5977866929",
+        "adzuna:5987810914",
+        "adzuna:5972846436",
+        "adzuna:5980238117",
+        "adzuna:5972869571",
+        "adzuna:5992089276",
+        "adzuna:5990992127",
+        "adzuna:5972491273",
+        "adzuna:5972823826",
+        "adzuna:5973956982",
+        "adzuna:5989061523",
+        "adzuna:5999025380"
+      ],
+      "stats": {
+        "fetched_at": "2026-12-13T18:56:35.142726+00:00",
+        "pages": 1,
+        "requests": 1,
+        "raw": 50,
+        "invalid": 0,
+        "excluded": 33,
+        "duplicates": 0,
+        "stop": "page_limit"
+      },
+      "query": {
+        "order": "relevance",
+        "title": "Data Engineer",
+        "location": "Austin, Texas",
+        "days": 30
+      },
+      "received": 50,
+      "added": 17,
+      "error": null
+    },
+    {
+      "query_fingerprint": "bc3e6b2606dcd27194cb01c933c09a0a5d0696d78e6826d223d5d2dac29e2981",
+      "added_ids": [
+        "adzuna:5952788796",
+        "adzuna:5961578706",
+        "adzuna:5945413333"
+      ],
+      "stats": {
+        "fetched_at": "2026-12-13T18:56:36.413300+00:00",
+        "pages": 1,
+        "requests": 1,
+        "raw": 50,
+        "invalid": 0,
+        "excluded": 34,
+        "duplicates": 13,
+        "stop": "page_limit"
+      },
+      "query": {
+        "order": "relevance",
+        "title": "Data Engineer",
+        "location": "Austin, Texas",
+        "days": 60
+      },
+      "received": 50,
+      "added": 3,
+      "error": null
+    }
+  ],
+  "batch_sizes": [
+    20
+  ]
+}

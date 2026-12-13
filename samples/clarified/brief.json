@@ -1,0 +1,538 @@
+{
+  "mode": "live_adzuna",
+  "comparison_currency": "USD",
+  "role": "Data Engineer",
+  "location": "Austin, Texas",
+  "as_of": "2026-12-13T18:56:36.413300+00:00",
+  "summary": "The partial sample covers 20 unique postings for Data Engineer in Austin, Texas. Pay was disclosed in 8 of 20 ads (40%). data pipelines appeared in 5 of 20 ads reviewed for skills.",
+  "summary_metric_ids": [
+    "volume",
+    "pay.disclosure",
+    "skill.1"
+  ],
+  "insights": [
+    {
+      "metric_id": "volume",
+      "finding": "The partial sample covers 20 unique postings for Data Engineer in Austin, Texas.",
+      "confidence": "Low",
+      "support": 20,
+      "posting_ids": [
+        "adzuna:5945413333",
+        "adzuna:5952788796",
+        "adzuna:5961578706",
+        "adzuna:5972491273",
+        "adzuna:5972823826",
+        "adzuna:5972846436",
+        "adzuna:5972869571",
+        "adzuna:5973956982",
+        "adzuna:5977866929",
+        "adzuna:5979277317",
+        "adzuna:5980238117",
+        "adzuna:5987810914",
+        "adzuna:5987965859",
+        "adzuna:5989061523",
+        "adzuna:5990992127",
+        "adzuna:5992089276",
+        "adzuna:5992114170",
+        "adzuna:5992638421",
+        "adzuna:5999025380",
+        "adzuna:6002609347"
+      ],
+      "denominator": 20,
+      "population": "sample"
+    },
+    {
+      "metric_id": "recency",
+      "finding": "Of 20 dated ads, 2 appeared in the last seven days (10%).",
+      "confidence": "Low",
+      "support": 2,
+      "posting_ids": [
+        "adzuna:5999025380",
+        "adzuna:6002609347"
+      ],
+      "denominator": 20,
+      "population": "dated"
+    },
+    {
+      "metric_id": "employer.1",
+      "finding": "GM accounted for 4 of 20 ads with a named employer.",
+      "confidence": "Low",
+      "support": 4,
+      "posting_ids": [
+        "adzuna:5961578706",
+        "adzuna:5972846436",
+        "adzuna:5992089276",
+        "adzuna:6002609347"
+      ],
+      "denominator": 20,
+      "population": "identified"
+    },
+    {
+      "metric_id": "employer.2",
+      "finding": "Dell Medical School accounted for 2 of 20 ads with a named employer.",
+      "confidence": "Low",
+      "support": 2,
+      "posting_ids": [
+        "adzuna:5992114170",
+        "adzuna:5992638421"
+      ],
+      "denominator": 20,
+      "population": "identified"
+    },
+    {
+      "metric_id": "employer.3",
+      "finding": "Incline P&C Group accounted for 2 of 20 ads with a named employer.",
+      "confidence": "Low",
+      "support": 2,
+      "posting_ids": [
+        "adzuna:5987810914",
+        "adzuna:5989061523"
+      ],
+      "denominator": 20,
+      "population": "identified"
+    },
+    {
+      "metric_id": "pay.disclosure",
+      "finding": "Pay was disclosed in 8 of 20 ads (40%).",
+      "confidence": "Low",
+      "support": 8,
+      "posting_ids": [
+        "adzuna:5972846436",
+        "adzuna:5973956982",
+        "adzuna:5977866929",
+        "adzuna:5979277317",
+        "adzuna:5990992127",
+        "adzuna:5992089276",
+        "adzuna:5992638421",
+        "adzuna:6002609347"
+      ],
+      "denominator": 20,
+      "population": "sample"
+    },
+    {
+      "metric_id": "pay.range",
+      "finding": "No ad supported a comparable annual figure in USD.",
+      "confidence": "Low",
+      "support": 0,
+      "posting_ids": [],
+      "denominator": 20,
+      "population": "sample"
+    },
+    {
+      "metric_id": "skill.1",
+      "finding": "data pipelines appeared in 5 of 20 ads reviewed for skills.",
+      "confidence": "Low",
+      "support": 5,
+      "posting_ids": [
+        "adzuna:5961578706",
+        "adzuna:5972846436",
+        "adzuna:5980238117",
+        "adzuna:5992114170",
+        "adzuna:5992638421"
+      ],
+      "denominator": 20,
+      "population": "reviewed"
+    },
+    {
+      "metric_id": "skill.2",
+      "finding": "business intelligence appeared in 3 of 20 ads reviewed for skills.",
+      "confidence": "Low",
+      "support": 3,
+      "posting_ids": [
+        "adzuna:5972846436",
+        "adzuna:5980238117",
+        "adzuna:5987965859"
+      ],
+      "denominator": 20,
+      "population": "reviewed"
+    },
+    {
+      "metric_id": "skill.3",
+      "finding": "SQL appeared in 3 of 20 ads reviewed for skills.",
+      "confidence": "Low",
+      "support": 3,
+      "posting_ids": [
+        "adzuna:5973956982",
+        "adzuna:5987810914",
+        "adzuna:5999025380"
+      ],
+      "denominator": 20,
+      "population": "reviewed"
+    }
+  ],
+  "recommendations": {
+    "job_title": "Data Engineer",
+    "salary_band": null,
+    "salary_guidance": "Confirm the budget before publishing a salary range. Fewer than five ads had comparable pay.",
+    "top_skills": [
+      "data pipelines",
+      "business intelligence",
+      "SQL"
+    ],
+    "skill_metric_ids": [
+      "skill.1",
+      "skill.2",
+      "skill.3"
+    ]
+  },
+  "hiring_outlook": {
+    "label": "Competitive",
+    "reason": "Planning assumption. 20 of 20 ads have a date and named employer, below the minimum of 30 qualifying ads.",
+    "confidence": "Low",
+    "assumption": true,
+    "eligible_ids": [
+      "adzuna:5945413333",
+      "adzuna:5952788796",
+      "adzuna:5961578706",
+      "adzuna:5972491273",
+      "adzuna:5972823826",
+      "adzuna:5972846436",
+      "adzuna:5972869571",
+      "adzuna:5973956982",
+      "adzuna:5977866929",
+      "adzuna:5979277317",
+      "adzuna:5980238117",
+      "adzuna:5987810914",
+      "adzuna:5987965859",
+      "adzuna:5989061523",
+      "adzuna:5990992127",
+      "adzuna:5992089276",
+      "adzuna:5992114170",
+      "adzuna:5992638421",
+      "adzuna:5999025380",
+      "adzuna:6002609347"
+    ],
+    "active_ids": [
+      "adzuna:5999025380",
+      "adzuna:6002609347"
+    ],
+    "active_employers": 2
+  },
+  "run_notes": {
+    "requested": "Engineer, Texas",
+    "questions": [
+      {
+        "question": "Which role or discipline do you mean?",
+        "answer": "Data Engineer"
+      },
+      {
+        "question": "Which city or wider area should we search?",
+        "answer": "Austin, Texas"
+      }
+    ],
+    "review": "automatic",
+    "target": 30,
+    "searches": [
+      {
+        "title": "Data Engineer",
+        "location": "Austin, Texas",
+        "days": 30,
+        "added": 17,
+        "failed": false
+      },
+      {
+        "title": "Data Engineer",
+        "location": "Austin, Texas",
+        "days": 60,
+        "added": 3,
+        "failed": false
+      }
+    ],
+    "postings_analysed": 20,
+    "skill_rows_reviewed": 20,
+    "retrieval_partial": true,
+    "partial": true,
+    "assumptions": [
+      "Counts describe the retrieved sample. Employer activity is a proxy for competition. It cannot establish candidate supply or time to hire.",
+      "The suggested title follows the confirmed request. Skills count once per reviewed ad.",
+      "Pay uses fixed amounts or range midpoints in one currency. Estimates are excluded."
+    ],
+    "warnings": [
+      "No unused query remains and the sample is below target.",
+      "No comparable advertised salaries. Pay percentiles are unavailable."
+    ],
+    "summary_source": "gemini"
+  },
+  "sources": [
+    {
+      "source_id": "adzuna:5945413333",
+      "title": "Associate Data Engineer",
+      "employer": "CleanSlate Technology Group",
+      "posted_at": "2026-10-29T03:11:54+00:00",
+      "url": "https://www.adzuna.com/details/5945413333",
+      "pay_disclosed": false,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "predicted",
+      "skill_quotes": {}
+    },
+    {
+      "source_id": "adzuna:5952788796",
+      "title": "Data Engineer",
+      "employer": "Aristocrat Technologies",
+      "posted_at": "2026-11-04T03:14:46+00:00",
+      "url": "https://www.adzuna.com/details/5952788796",
+      "pay_disclosed": false,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "predicted",
+      "skill_quotes": {}
+    },
+    {
+      "source_id": "adzuna:5961578706",
+      "title": "Senior Data Engineer",
+      "employer": "GM",
+      "posted_at": "2026-11-11T07:37:22+00:00",
+      "url": "https://www.adzuna.com/details/5961578706",
+      "pay_disclosed": false,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "predicted",
+      "skill_quotes": {
+        "data pipelines": "data pipelines"
+      }
+    },
+    {
+      "source_id": "adzuna:5972491273",
+      "title": "Senior Data Engineer - Data Platform",
+      "employer": "Trend Micro",
+      "posted_at": "2026-11-20T00:45:55+00:00",
+      "url": "https://www.adzuna.com/details/5972491273",
+      "pay_disclosed": false,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "predicted",
+      "skill_quotes": {}
+    },
+    {
+      "source_id": "adzuna:5972823826",
+      "title": "Staff Data Engineer - Data Platform",
+      "employer": "Trend Micro",
+      "posted_at": "2026-11-20T06:50:28+00:00",
+      "url": "https://www.adzuna.com/details/5972823826",
+      "pay_disclosed": false,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "predicted",
+      "skill_quotes": {}
+    },
+    {
+      "source_id": "adzuna:5972846436",
+      "title": "Senior Data Engineer",
+      "employer": "GM",
+      "posted_at": "2026-11-20T07:43:29+00:00",
+      "url": "https://www.adzuna.com/details/5972846436",
+      "pay_disclosed": true,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "missing_units",
+      "skill_quotes": {
+        "data pipelines": "data pipelines",
+        "business intelligence": "Business Intelligence"
+      }
+    },
+    {
+      "source_id": "adzuna:5972869571",
+      "title": "Staff Data Engineer",
+      "employer": "Sonar",
+      "posted_at": "2026-11-20T08:03:47+00:00",
+      "url": "https://www.adzuna.com/details/5972869571",
+      "pay_disclosed": false,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "predicted",
+      "skill_quotes": {}
+    },
+    {
+      "source_id": "adzuna:5973956982",
+      "title": "Data Engineer II - AMZ10593706",
+      "employer": "Amazon",
+      "posted_at": "2026-11-21T05:54:22+00:00",
+      "url": "https://www.adzuna.com/land/ad/5973956982",
+      "pay_disclosed": true,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "missing_units",
+      "skill_quotes": {
+        "SQL": "SQL"
+      }
+    },
+    {
+      "source_id": "adzuna:5977866929",
+      "title": "Senior Data Engineer",
+      "employer": "Self Financial",
+      "posted_at": "2026-11-25T00:03:44+00:00",
+      "url": "https://www.adzuna.com/details/5977866929",
+      "pay_disclosed": true,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "missing_units",
+      "skill_quotes": {}
+    },
+    {
+      "source_id": "adzuna:5979277317",
+      "title": "Senior Data Engineer",
+      "employer": "onX",
+      "posted_at": "2026-11-26T02:33:38+00:00",
+      "url": "https://www.adzuna.com/details/5979277317",
+      "pay_disclosed": true,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "missing_units",
+      "skill_quotes": {}
+    },
+    {
+      "source_id": "adzuna:5980238117",
+      "title": "Senior Data Engineer",
+      "employer": "General Motors",
+      "posted_at": "2026-11-26T22:16:45+00:00",
+      "url": "https://www.adzuna.com/details/5980238117",
+      "pay_disclosed": false,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "predicted",
+      "skill_quotes": {
+        "data pipelines": "data pipelines",
+        "business intelligence": "Business Intelligence"
+      }
+    },
+    {
+      "source_id": "adzuna:5987810914",
+      "title": "Data Engineer/Analyst",
+      "employer": "Incline P&C Group",
+      "posted_at": "2026-12-03T07:43:23+00:00",
+      "url": "https://www.adzuna.com/details/5987810914",
+      "pay_disclosed": false,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "predicted",
+      "skill_quotes": {
+        "SQL": "SQL"
+      }
+    },
+    {
+      "source_id": "adzuna:5987965859",
+      "title": "Data Engineer",
+      "employer": "Tap Growth ai",
+      "posted_at": "2026-12-03T08:14:13+00:00",
+      "url": "https://www.adzuna.com/details/5987965859",
+      "pay_disclosed": false,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "predicted",
+      "skill_quotes": {
+        "business intelligence": "business intelligence"
+      }
+    },
+    {
+      "source_id": "adzuna:5989061523",
+      "title": "Lead Data Engineer/Analyst",
+      "employer": "Incline P&C Group",
+      "posted_at": "2026-12-04T00:09:48+00:00",
+      "url": "https://www.adzuna.com/details/5989061523",
+      "pay_disclosed": false,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "predicted",
+      "skill_quotes": {}
+    },
+    {
+      "source_id": "adzuna:5990992127",
+      "title": "Data Engineer, Ontologies",
+      "employer": "Gyde",
+      "posted_at": "2026-12-05T06:58:50+00:00",
+      "url": "https://www.adzuna.com/details/5990992127",
+      "pay_disclosed": true,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "missing_units",
+      "skill_quotes": {}
+    },
+    {
+      "source_id": "adzuna:5992089276",
+      "title": "Staff Data Engineer",
+      "employer": "GM",
+      "posted_at": "2026-12-06T02:17:03+00:00",
+      "url": "https://www.adzuna.com/details/5992089276",
+      "pay_disclosed": true,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "missing_units",
+      "skill_quotes": {}
+    },
+    {
+      "source_id": "adzuna:5992114170",
+      "title": "Senior Data Engineer",
+      "employer": "Dell Medical School",
+      "posted_at": "2026-12-06T02:56:11+00:00",
+      "url": "https://www.adzuna.com/details/5992114170",
+      "pay_disclosed": false,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "predicted",
+      "skill_quotes": {
+        "data pipelines": "data pipelines"
+      }
+    },
+    {
+      "source_id": "adzuna:5992638421",
+      "title": "Senior Data Engineer",
+      "employer": "Dell Medical School",
+      "posted_at": "2026-12-06T13:27:10+00:00",
+      "url": "https://www.adzuna.com/land/ad/5992638421",
+      "pay_disclosed": true,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "missing_units",
+      "skill_quotes": {
+        "data pipelines": "data pipelines"
+      }
+    },
+    {
+      "source_id": "adzuna:5999025380",
+      "title": "Snowflake Data Engineer (remote)",
+      "employer": "Vitaver and Associates",
+      "posted_at": "2026-12-11T00:34:08+00:00",
+      "url": "https://www.adzuna.com/details/5999025380",
+      "pay_disclosed": false,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "predicted",
+      "skill_quotes": {
+        "SQL": "SQL"
+      }
+    },
+    {
+      "source_id": "adzuna:6002609347",
+      "title": "Senior Data Engineer",
+      "employer": "GM",
+      "posted_at": "2026-12-13T08:52:39+00:00",
+      "url": "https://www.adzuna.com/details/6002609347",
+      "pay_disclosed": true,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "missing_units",
+      "skill_quotes": {}
+    }
+  ]
+}
