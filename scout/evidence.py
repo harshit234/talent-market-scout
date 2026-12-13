@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
+from functools import lru_cache
 from statistics import quantiles
 from typing import Literal
 
@@ -70,3 +71,38 @@ def outlook_rule(eligible: int, total: int, active_employers: int) -> tuple[Labe
     if active_employers >= 5:
         return "Competitive", False
     return "Favourable", False
+
+
+ALIASES = {
+    "postgres": "PostgreSQL",
+    "postgresql": "PostgreSQL",
+    "postgre sql": "PostgreSQL",
+    "sql": "SQL",
+    "ms sql server": "SQL Server",
+    "microsoft sql server": "SQL Server",
+    "sql server": "SQL Server",
+    "python": "Python",
+    "ms excel": "Excel",
+    "excel": "Excel",
+    "microsoft excel": "Excel",
+    "powerbi": "Power BI",
+    "power bi": "Power BI",
+    "microsoft power bi": "Power BI",
+    "js": "JavaScript",
+    "javascript": "JavaScript",
+    "nodejs": "Node.js",
+    "node.js": "Node.js",
+    "aws": "AWS",
+    "amazon web services": "AWS",
+    "k8s": "Kubernetes",
+    "kubernetes": "Kubernetes",
+    "ml": "Machine Learning",
+    "machine learning": "Machine Learning",
+    "c++": "C++",
+    "c#": "C#",
+}
+
+
+@lru_cache(maxsize=512)
+def canonical_skill(name: str) -> str:
+    return ALIASES.get(" ".join(name.casefold().split()), name)

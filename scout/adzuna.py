@@ -84,7 +84,7 @@ class Adzuna:
             raise _Failure(f"Adzuna HTTP {code}.")
         try:
             data = response.json()
-        except ValueError:
+        except (ValueError, RecursionError):
             raise _Failure("Adzuna returned invalid JSON.") from None
         rows = data.get("results") if isinstance(data, dict) else None
         if not isinstance(rows, list):
@@ -118,6 +118,7 @@ class Adzuna:
                         calls += 1
                         rows = self._page(query, page)
                 pages += 1
+                previous_invalid = invalid
                 raw += len(rows)
                 for row in rows:
                     ad = parse_posting(row)
@@ -129,14 +130,14 @@ class Adzuna:
                         duplicates += 1
                     else:
                         kept.append(ad)
+                if rows and invalid - previous_invalid == len(rows):
+                    raise _Failure("No usable records in the Adzuna response.")
                 if len(kept) + len(existing) >= target:
                     stop = "target"
                     break
                 if len(rows) < PAGE_SIZE:
                     stop = "exhausted"
                     break
-            if raw and raw == invalid:
-                raise _Failure("No usable records in the Adzuna response.")
         except _Failure as exc:
             error, stop = str(exc), "error"
         stats = RetrievalStats(

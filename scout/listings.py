@@ -15,7 +15,7 @@ def clean(value: object) -> str:
     if not isinstance(value, str):
         return ""
     text = html.unescape(re.sub(r"<[^>]*>", " ", value))
-    return " ".join(re.sub(r"[\x00-\x1f\x7f-\x9f]", " ", text).split())
+    return " ".join(re.sub(r"[\x00-\x1f\x7f-\x9f\ud800-\udfff]", " ", text).split())
 
 
 def words(value: str) -> list[str]:

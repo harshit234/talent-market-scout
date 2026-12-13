@@ -119,11 +119,14 @@ def observation(ad: Posting, target: str) -> PayObservation:
     else:
         factor = {"annual": 1.0, "monthly": 12.0, "weekly": 52.0}[period]
     midpoint = (Decimal(str(low)) + Decimal(str(high))) * Decimal(str(factor)) / 2
+    rounded = money(midpoint)
+    if rounded <= 0:
+        return skip("invalid_range")
     return evidence.model_copy(
         update={
             "multiplier": factor,
             "hours_assumed": assumed,
-            "annual_midpoint": money(midpoint),
+            "annual_midpoint": rounded,
         }
     )
 

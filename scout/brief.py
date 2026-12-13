@@ -5,6 +5,7 @@ from collections.abc import Callable
 
 from pydantic import Field, ValidationError
 
+from . import claims
 from .evidence import confidence, outlook_rule, timestamp
 from .listings import safe_link
 from .metrics import aggregate
@@ -40,17 +41,7 @@ def outlook(d: Demand, partial: bool) -> HiringOutlook:
     employers = sum(bool(active.intersection(e.posting_ids)) for e in d.employers)
     n = len(eligible)
     label, assumption = outlook_rule(n, d.count, employers)
-    if assumption:
-        threshold = "30 qualifying ads" if n < 30 else "80% coverage"
-        reason = (
-            f"Planning assumption. {n} of {d.count} ads have a date and named "
-            f"employer, below the minimum of {threshold}."
-        )
-    else:
-        reason = (
-            f"Among {n} dated ads with named employers, {employers} distinct "
-            f"{'employer' if employers == 1 else 'employers'} posted in the last seven days."
-        )
+    reason = claims.reason(n, d.count, employers, assumption)
     return HiringOutlook(
         label=label,
         reason=reason,
@@ -60,10 +51,6 @@ def outlook(d: Demand, partial: bool) -> HiringOutlook:
         active_ids=sorted(active),
         active_employers=employers,
     )
-
-
-def amount(value: float) -> str:
-    return f"{value:,.2f}".removesuffix(".00")
 
 
 def findings(metrics: MarketMetrics, role: str, location: str) -> list[Insight]:
@@ -103,94 +90,60 @@ def findings(metrics: MarketMetrics, role: str, location: str) -> list[Insight]:
             )
         )
 
-    sample = "partial sample" if metrics.retrieval_partial else "sample"
     add(
-        "volume",
-        f"The {sample} covers {total} unique "
-        f"{'posting' if total == 1 else 'postings'} for {role} in {location}.",
-        d.posting_ids,
+        "volume", claims.volume(total, metrics.retrieval_partial, role, location), d.posting_ids
     )
-    if d.recent_pct is not None:
-        add(
-            "recency",
-            f"Of {len(d.dated_ids)} dated ads, {len(d.recent_ids)} appeared "
-            f"in the last seven days ({d.recent_pct:g}%).",
-            d.recent_ids,
-            "dated",
-        )
-    else:
-        add(
-            "recency",
-            "Posting dates were insufficient to measure recent activity.",
-            [],
-            "dated",
-        )
+    add("recency", claims.recent(len(d.recent_ids), len(d.dated_ids)), d.recent_ids, "dated")
     for i, e in enumerate(d.employers[:3], 1):
         add(
             f"employer.{i}",
-            f"{e.name} accounted for {e.count} of {identified} ads with a named employer.",
+            claims.employer(e.name, e.count, identified),
             e.posting_ids,
             "identified",
         )
     if not identified:
-        add("employers", "No usable employer names were available.", [], "identified")
+        add("employers", claims.NO_EMPLOYERS, [], "identified")
     add(
         "pay.disclosure",
-        f"Pay was disclosed in {len(p.disclosed_ids)} of {total} ads ({p.disclosure_pct:g}%).",
+        claims.disclosure(len(p.disclosed_ids), total),
         p.disclosed_ids,
         usable=len(p.disclosed_ids),
     )
     count = len(p.comparable_ids)
-    if p.median is not None and p.p25 is not None and p.p75 is not None:
-        if count == 1:
-            pay_text = f"The only comparable annual figure was {p.currency} {amount(p.median)}."
-        else:
-            pay_text = (
-                f"Across {count} comparable ads, median annual pay was {p.currency} "
-                f"{amount(p.median)}, with the middle 50% between "
-                f"{amount(p.p25)} and {amount(p.p75)}."
-            )
-    else:
-        pay_text = f"No ad supported a comparable annual figure in {p.currency}."
-    add("pay.range", pay_text, p.comparable_ids, usable=count)
+    add(
+        "pay.range",
+        claims.salary(p.currency, count, pay_values(metrics)),
+        p.comparable_ids,
+        usable=count,
+    )
     for i, skill in enumerate(s.ranking[:3], 1):
         add(
             f"skill.{i}",
-            f"{skill.name} appeared in {skill.count} of {reviewed} ads reviewed for skills.",
+            claims.skill(skill.name, skill.count, reviewed),
             skill.posting_ids,
             "reviewed",
         )
     if not s.ranking:
-        text = (
-            "No skill mentions could be verified in the reviewed excerpts."
-            if reviewed
-            else "Skill extraction was unavailable for this sample."
-        )
-        add("skills", text, [], "reviewed")
+        add("skills", claims.missing_skills(reviewed), [], "reviewed")
     return result
+
+
+def pay_values(metrics: MarketMetrics) -> tuple[float, float, float] | None:
+    pay = metrics.pay
+    if pay.p25 is None or pay.median is None or pay.p75 is None:
+        return None
+    return (pay.p25, pay.median, pay.p75)
 
 
 def recommend(metrics: MarketMetrics, role: str) -> Recommendations:
     pay = metrics.pay
+    values = pay_values(metrics) if len(pay.comparable_ids) >= 5 else None
     band = None
-    if (
-        len(pay.comparable_ids) >= 5
-        and pay.p25 is not None
-        and pay.p75 is not None
-        and pay.median is not None
-    ):
+    if values:
         band = SalaryBand(
-            currency=pay.currency, lower=pay.p25, upper=pay.p75, median=pay.median
+            currency=pay.currency, lower=values[0], median=values[1], upper=values[2]
         )
-        guidance = (
-            f"Use {pay.currency} {amount(band.lower)} to {amount(band.upper)} annually "
-            "as a starting range. Check it against the role’s seniority and budget."
-        )
-    else:
-        guidance = (
-            "Confirm the budget before publishing a salary range. "
-            "Fewer than five ads had comparable pay."
-        )
+    guidance = claims.guidance(pay.currency, values)
     skills = [item.name for item in metrics.skills.ranking[:3]]
     return Recommendations(
         job_title=role,
@@ -285,6 +238,9 @@ def make_brief(state: ScoutState, select: Selector | None = None) -> MarketBrief
         raise ValueError("Missing scope")
     facts = findings(metrics, role, location)
     keys, origin, warning = choose(facts, select)
+    if origin == "template" and state["policy"].country:
+        origin = "fallback"
+        warning = "Summary selection skipped after a provider refusal."
     sentences = {f.metric_id: f.finding for f in facts}
     assumptions = [
         "Counts describe the retrieved sample. Employer activity is a proxy for competition. "
@@ -327,6 +283,7 @@ def make_brief(state: ScoutState, select: Selector | None = None) -> MarketBrief
         mode="live_adzuna" if state["policy"].country else "offline_fixture",
         role=role,
         location=location,
+        comparison_currency=metrics.pay.currency if state["policy"].country else None,
         as_of=metrics.demand.as_of,
         summary_metric_ids=keys,
         summary=" ".join(sentences[k] for k in keys),

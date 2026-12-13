@@ -5,7 +5,7 @@ from datetime import datetime
 
 from .evidence import employer_key, recency
 from .pay import compensation
-from .skills import canonical_skill
+from .skills import valid_match
 from .state import BatchResult, Demand, Frequency, MarketMetrics, Posting, Skills
 
 
@@ -62,21 +62,19 @@ def aggregate(
     for key in sorted(batches):
         batch = batches[key]
         if batch.error:
+            if batch.matches:
+                raise ValueError("Failed batches cannot contribute evidence")
             failed.extend(batch.posting_ids)
             continue
         reviewed.extend(batch.posting_ids)
+        assigned = set(batch.posting_ids)
         for match in batch.matches:
-            if match.source_id not in batch.posting_ids:
+            if match.source_id not in assigned:
                 raise ValueError("Skill references a posting outside its batch")
             ad = postings.get(match.source_id)
             if ad is None:
                 raise ValueError("Skill references unknown posting")
-            text = getattr(ad, match.field) or ""
-            if (
-                match.start < 0
-                or not text.startswith(match.quote, match.start)
-                or match.skill != canonical_skill(match.quote)
-            ):
+            if not valid_match(ad, match):
                 raise ValueError("Unverifiable skill match")
             mentions.append((match.skill, match.source_id))
     if sorted(reviewed + failed) != sorted(postings):

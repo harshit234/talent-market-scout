@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from threading import BoundedSemaphore
-from typing import Any, Protocol
+from typing import Any, Protocol, TypedDict
 
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
@@ -23,7 +23,7 @@ from .routing import (
     after_scope,
     unused_queries,
 )
-from .skills import Work, extract, partition
+from .skills import STOP_CATEGORIES, Work, extract_group, partition
 from .state import (
     Attempt,
     FetchResult,
@@ -44,6 +44,19 @@ from .state import (
 
 type Update = dict[str, object]
 type Workflow = CompiledStateGraph[ScoutState, None, ScoutInput, ScoutState]
+
+
+class Lane(TypedDict):
+    batches_to_review: list[Work]
+
+
+def verification_failure(state: ScoutState) -> Update:
+    return {
+        "status": "verification_failed",
+        "brief": None,
+        "metrics": None,
+        "notes": [*state["notes"], "Brief withheld because evidence validation failed."],
+    }
 
 
 class SelectionError(Exception):
@@ -168,9 +181,13 @@ def build_graph(
         plan = state["plan"]
         if plan is None:
             raise ValueError("Fetch requires a plan")
-        result = steps.fetch(
-            query, state["round_index"], plan.target, tuple(state["postings"].values())
-        )
+        try:
+            result = steps.fetch(
+                query, state["round_index"], plan.target, tuple(state["postings"].values())
+            )
+        except (TimeoutError, ConnectionError):
+            # Adzuna already owns the page retry budget. Never retry the whole query here.
+            result = FetchResult(error="The jobs service connection failed. Retry later.")
         postings = state["postings"].copy()
         for record in result.postings:
             postings.setdefault(record.source_id, record)
@@ -214,16 +231,20 @@ def build_graph(
     def dispatch(state: ScoutState) -> list[Send] | str:
         if not state["policy"].analyse:
             return END
+        chunks = partition(state["postings"].values())
+        # At most two concurrent Send tasks, regardless of input size. Each task has
+        # its own finite queue and retry budget. No shared error flags across runs.
         return [
-            Send("extract_skills", chunk) for chunk in partition(state["postings"].values())
+            Send("extract_skills", Lane(batches_to_review=chunks[i::2]))
+            for i in range(min(2, len(chunks)))
         ]
 
     slots = BoundedSemaphore(2)
 
-    def extract_skills(state: Work) -> Update:
+    def extract_skills(state: Lane) -> Update:
         with slots:
-            batch = extract(state, steps.extract_skills)
-        return {"batches": {state["key"]: batch}}
+            results = extract_group(state["batches_to_review"], steps.extract_skills)
+        return {"batches": results}
 
     def merge_metrics(state: ScoutState) -> Update:
         times = [
@@ -232,13 +253,16 @@ def build_graph(
         # The offline analysis fixture is denominated in USD.
         currency = MARKET_CURRENCY[state["policy"].country or "us"]
         partial = state["status"] == "partial_evidence"
-        metrics = aggregate(
-            state["postings"],
-            state["batches"],
-            currency=currency,
-            as_of=max(times, default=None),
-            partial=partial,
-        )
+        try:
+            metrics = aggregate(
+                state["postings"],
+                state["batches"],
+                currency=currency,
+                as_of=max(times, default=None),
+                partial=partial,
+            )
+        except ValueError:
+            return verification_failure(state)
         notes = list(state["notes"])
         if metrics.skills.failed_ids:
             failures = sorted(
@@ -247,6 +271,12 @@ def build_graph(
             notes.append(
                 f"Skill extraction failed for {len(metrics.skills.failed_ids)} ads. "
                 f"Reasons include {', '.join(failures)}. Demand and pay keep all ads."
+            )
+        skipped = sum(b.attempts == 0 for b in state["batches"].values())
+        if skipped:
+            notes.append(
+                f"Skipped {skipped} queued skill batches after a provider refusal. "
+                "Check access and quota before starting a new run."
             )
         incomplete = partial or bool(metrics.skills.failed_ids)
         rejected = sum(b.rejected for b in state["batches"].values())
@@ -270,21 +300,19 @@ def build_graph(
         }
 
     def after_metrics(state: ScoutState) -> str:
+        if state["status"] == "verification_failed":
+            return END
         return "write_brief" if state["policy"].brief else END
 
     def write_brief(state: ScoutState) -> Update:
         try:
-            select = steps.prioritise if state["policy"].country else None
+            blocked = any(
+                batch.failure_category in STOP_CATEGORIES for batch in state["batches"].values()
+            )
+            select = steps.prioritise if state["policy"].country and not blocked else None
             report = make_brief(state, select)
         except ValueError:
-            return {
-                "status": "verification_failed",
-                "brief": None,
-                "notes": [
-                    *state["notes"],
-                    "Brief withheld because evidence validation failed.",
-                ],
-            }
+            return verification_failure(state)
         return {
             "status": "partial_brief" if report.run_notes.partial else "brief_ready",
             "brief": report,
@@ -321,7 +349,7 @@ def build_graph(
         builder.add_edge(name, END)
     builder.add_node("analyse_partial", partial)
     builder.add_node("analyse", ready)
-    builder.add_node("extract_skills", extract_skills, input_schema=Work)
+    builder.add_node("extract_skills", extract_skills, input_schema=Lane)
     builder.add_node("merge_metrics", merge_metrics)
     for origin in ("analyse", "analyse_partial"):
         builder.add_conditional_edges(origin, dispatch, ["extract_skills", END])
