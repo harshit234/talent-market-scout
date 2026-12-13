@@ -1,0 +1,412 @@
+{
+  "mode": "offline_fixture",
+  "role": "Data Engineer",
+  "location": "Austin, Texas",
+  "as_of": "2026-07-01T12:00:00+00:00",
+  "summary": "The sample covers 10 unique postings for Data Engineer in Austin, Texas. SQL appeared in 7 of 10 ads reviewed for skills. Across 5 comparable ads, median annual pay was USD 90,000, with the middle 50% between 80,000 and 100,000.",
+  "summary_metric_ids": [
+    "volume",
+    "skill.1",
+    "pay.range"
+  ],
+  "insights": [
+    {
+      "metric_id": "volume",
+      "finding": "The sample covers 10 unique postings for Data Engineer in Austin, Texas.",
+      "confidence": "Medium",
+      "support": 10,
+      "posting_ids": [
+        "fixture:01",
+        "fixture:02",
+        "fixture:03",
+        "fixture:04",
+        "fixture:05",
+        "fixture:06",
+        "fixture:07",
+        "fixture:08",
+        "fixture:09",
+        "fixture:10"
+      ],
+      "denominator": 10,
+      "population": "sample"
+    },
+    {
+      "metric_id": "recency",
+      "finding": "Of 10 dated ads, 7 appeared in the last seven days (70%).",
+      "confidence": "Low",
+      "support": 7,
+      "posting_ids": [
+        "fixture:01",
+        "fixture:02",
+        "fixture:03",
+        "fixture:04",
+        "fixture:05",
+        "fixture:06",
+        "fixture:07"
+      ],
+      "denominator": 10,
+      "population": "dated"
+    },
+    {
+      "metric_id": "employer.1",
+      "finding": "Sample Labs accounted for 4 of 10 ads with a named employer.",
+      "confidence": "Low",
+      "support": 4,
+      "posting_ids": [
+        "fixture:01",
+        "fixture:04",
+        "fixture:07",
+        "fixture:10"
+      ],
+      "denominator": 10,
+      "population": "identified"
+    },
+    {
+      "metric_id": "employer.2",
+      "finding": "Sample Data accounted for 3 of 10 ads with a named employer.",
+      "confidence": "Low",
+      "support": 3,
+      "posting_ids": [
+        "fixture:02",
+        "fixture:05",
+        "fixture:08"
+      ],
+      "denominator": 10,
+      "population": "identified"
+    },
+    {
+      "metric_id": "employer.3",
+      "finding": "Sample Metrics accounted for 3 of 10 ads with a named employer.",
+      "confidence": "Low",
+      "support": 3,
+      "posting_ids": [
+        "fixture:03",
+        "fixture:06",
+        "fixture:09"
+      ],
+      "denominator": 10,
+      "population": "identified"
+    },
+    {
+      "metric_id": "pay.disclosure",
+      "finding": "Pay was disclosed in 5 of 10 ads (50%).",
+      "confidence": "Low",
+      "support": 5,
+      "posting_ids": [
+        "fixture:01",
+        "fixture:02",
+        "fixture:03",
+        "fixture:04",
+        "fixture:05"
+      ],
+      "denominator": 10,
+      "population": "sample"
+    },
+    {
+      "metric_id": "pay.range",
+      "finding": "Across 5 comparable ads, median annual pay was USD 90,000, with the middle 50% between 80,000 and 100,000.",
+      "confidence": "Low",
+      "support": 5,
+      "posting_ids": [
+        "fixture:01",
+        "fixture:02",
+        "fixture:03",
+        "fixture:04",
+        "fixture:05"
+      ],
+      "denominator": 10,
+      "population": "sample"
+    },
+    {
+      "metric_id": "skill.1",
+      "finding": "SQL appeared in 7 of 10 ads reviewed for skills.",
+      "confidence": "Low",
+      "support": 7,
+      "posting_ids": [
+        "fixture:01",
+        "fixture:03",
+        "fixture:04",
+        "fixture:05",
+        "fixture:07",
+        "fixture:08",
+        "fixture:09"
+      ],
+      "denominator": 10,
+      "population": "reviewed"
+    },
+    {
+      "metric_id": "skill.2",
+      "finding": "Python appeared in 6 of 10 ads reviewed for skills.",
+      "confidence": "Low",
+      "support": 6,
+      "posting_ids": [
+        "fixture:01",
+        "fixture:02",
+        "fixture:04",
+        "fixture:06",
+        "fixture:09",
+        "fixture:10"
+      ],
+      "denominator": 10,
+      "population": "reviewed"
+    },
+    {
+      "metric_id": "skill.3",
+      "finding": "Excel appeared in 4 of 10 ads reviewed for skills.",
+      "confidence": "Low",
+      "support": 4,
+      "posting_ids": [
+        "fixture:02",
+        "fixture:03",
+        "fixture:05",
+        "fixture:08"
+      ],
+      "denominator": 10,
+      "population": "reviewed"
+    }
+  ],
+  "recommendations": {
+    "job_title": "Data Engineer",
+    "salary_band": {
+      "currency": "USD",
+      "period": "annual",
+      "lower": 80000.0,
+      "median": 90000.0,
+      "upper": 100000.0,
+      "metric_id": "pay.range"
+    },
+    "salary_guidance": "Use USD 80,000 to 100,000 annually as a starting range. Check it against the role’s seniority and budget.",
+    "top_skills": [
+      "SQL",
+      "Python",
+      "Excel"
+    ],
+    "skill_metric_ids": [
+      "skill.1",
+      "skill.2",
+      "skill.3"
+    ]
+  },
+  "hiring_outlook": {
+    "label": "Competitive",
+    "reason": "Planning assumption. 10 of 10 ads have a date and named employer, below the minimum of 30 qualifying ads.",
+    "confidence": "Low",
+    "assumption": true,
+    "eligible_ids": [
+      "fixture:01",
+      "fixture:02",
+      "fixture:03",
+      "fixture:04",
+      "fixture:05",
+      "fixture:06",
+      "fixture:07",
+      "fixture:08",
+      "fixture:09",
+      "fixture:10"
+    ],
+    "active_ids": [
+      "fixture:01",
+      "fixture:02",
+      "fixture:03",
+      "fixture:04",
+      "fixture:05",
+      "fixture:06",
+      "fixture:07"
+    ],
+    "active_employers": 3
+  },
+  "run_notes": {
+    "requested": "Engineer, Texas",
+    "questions": [
+      {
+        "question": "Which role or discipline do you mean?",
+        "answer": "Data Engineer"
+      },
+      {
+        "question": "Which city or wider area should we search?",
+        "answer": "Austin, Texas"
+      }
+    ],
+    "review": "automatic",
+    "target": 10,
+    "searches": [
+      {
+        "title": "Data Engineer",
+        "location": "Austin, Texas",
+        "days": 30,
+        "added": 10,
+        "failed": false
+      }
+    ],
+    "postings_analysed": 10,
+    "skill_rows_reviewed": 10,
+    "retrieval_partial": false,
+    "partial": false,
+    "assumptions": [
+      "Counts describe the retrieved sample. Employer activity is a proxy for competition. It cannot establish candidate supply or time to hire.",
+      "The suggested title follows the confirmed request. Skills count once per reviewed ad.",
+      "Pay uses fixed amounts or range midpoints in one currency. Estimates are excluded."
+    ],
+    "warnings": [],
+    "summary_source": "template"
+  },
+  "sources": [
+    {
+      "source_id": "fixture:01",
+      "title": "Data Engineer",
+      "employer": "Sample Labs",
+      "posted_at": "2026-06-30T12:00:00+00:00",
+      "url": null,
+      "pay_disclosed": true,
+      "pay_quote": null,
+      "annual_midpoint": 70000.0,
+      "skills_reviewed": true,
+      "pay_exclusion": null,
+      "skill_quotes": {
+        "Python": "Python",
+        "SQL": "SQL"
+      }
+    },
+    {
+      "source_id": "fixture:02",
+      "title": "Data Engineer",
+      "employer": "Sample Data",
+      "posted_at": "2026-06-29T12:00:00+00:00",
+      "url": null,
+      "pay_disclosed": true,
+      "pay_quote": null,
+      "annual_midpoint": 80000.0,
+      "skills_reviewed": true,
+      "pay_exclusion": null,
+      "skill_quotes": {
+        "Python": "Python",
+        "Excel": "Excel"
+      }
+    },
+    {
+      "source_id": "fixture:03",
+      "title": "Data Engineer",
+      "employer": "Sample Metrics",
+      "posted_at": "2026-06-28T12:00:00+00:00",
+      "url": null,
+      "pay_disclosed": true,
+      "pay_quote": null,
+      "annual_midpoint": 90000.0,
+      "skills_reviewed": true,
+      "pay_exclusion": null,
+      "skill_quotes": {
+        "SQL": "SQL",
+        "Excel": "Excel"
+      }
+    },
+    {
+      "source_id": "fixture:04",
+      "title": "Data Engineer",
+      "employer": "Sample Labs",
+      "posted_at": "2026-06-27T12:00:00+00:00",
+      "url": null,
+      "pay_disclosed": true,
+      "pay_quote": null,
+      "annual_midpoint": 100000.0,
+      "skills_reviewed": true,
+      "pay_exclusion": null,
+      "skill_quotes": {
+        "Python": "Python",
+        "SQL": "SQL"
+      }
+    },
+    {
+      "source_id": "fixture:05",
+      "title": "Data Engineer",
+      "employer": "Sample Data",
+      "posted_at": "2026-06-26T12:00:00+00:00",
+      "url": null,
+      "pay_disclosed": true,
+      "pay_quote": null,
+      "annual_midpoint": 110000.0,
+      "skills_reviewed": true,
+      "pay_exclusion": null,
+      "skill_quotes": {
+        "SQL": "SQL",
+        "Excel": "Excel"
+      }
+    },
+    {
+      "source_id": "fixture:06",
+      "title": "Data Engineer",
+      "employer": "Sample Metrics",
+      "posted_at": "2026-06-25T12:00:00+00:00",
+      "url": null,
+      "pay_disclosed": false,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "predicted",
+      "skill_quotes": {
+        "Python": "Python"
+      }
+    },
+    {
+      "source_id": "fixture:07",
+      "title": "Data Engineer",
+      "employer": "Sample Labs",
+      "posted_at": "2026-06-24T12:00:00+00:00",
+      "url": null,
+      "pay_disclosed": false,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "missing",
+      "skill_quotes": {
+        "SQL": "SQL"
+      }
+    },
+    {
+      "source_id": "fixture:08",
+      "title": "Data Engineer",
+      "employer": "Sample Data",
+      "posted_at": "2026-06-23T12:00:00+00:00",
+      "url": null,
+      "pay_disclosed": false,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "missing",
+      "skill_quotes": {
+        "SQL": "SQL",
+        "Excel": "Excel"
+      }
+    },
+    {
+      "source_id": "fixture:09",
+      "title": "Data Engineer",
+      "employer": "Sample Metrics",
+      "posted_at": "2026-06-22T12:00:00+00:00",
+      "url": null,
+      "pay_disclosed": false,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "missing",
+      "skill_quotes": {
+        "Python": "Python",
+        "SQL": "SQL"
+      }
+    },
+    {
+      "source_id": "fixture:10",
+      "title": "Data Engineer",
+      "employer": "Sample Labs",
+      "posted_at": "2026-06-21T12:00:00+00:00",
+      "url": null,
+      "pay_disclosed": false,
+      "pay_quote": null,
+      "annual_midpoint": null,
+      "skills_reviewed": true,
+      "pay_exclusion": "missing",
+      "skill_quotes": {
+        "Python": "Python"
+      }
+    }
+  ]
+}

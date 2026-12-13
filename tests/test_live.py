@@ -360,7 +360,8 @@ def test_documented_offline_trace(rig, tmp_path):
     assert example_trace(rig, tmp_path / "trace.sqlite") == json.loads(path.read_text())
 
 
-def test_sprint4_structured_sdk_approval_and_readback(cli, monkeypatch):
+@pytest.mark.parametrize("use_brief", [False, True])
+def test_structured_sdk_approval_and_readback(cli, monkeypatch, tmp_path, use_brief):
     """Only the selector gets tools. Only row numbers and excerpts reach the extractor."""
     for key in REQUIRED:
         monkeypatch.setenv(key, "private-simulation")
@@ -372,6 +373,14 @@ def test_sprint4_structured_sdk_approval_and_readback(cli, monkeypatch):
         if config.tools:
             events.append("select")
             part = types.Part.from_function_call(name="search_jobs", args=ARGS)
+        elif "highlights" in config.response_json_schema["properties"]:
+            events.append("summarise")
+            highlights = json.loads(contents[0].parts[0].text)
+            assert all(set(v) == {"finding", "confidence"} for v in highlights.values())
+            assert "8-12 LPA" not in str(highlights)
+            part = types.Part.from_text(
+                text=json.dumps({"highlights": ["skill.1", "pay.range"]})
+            )
         else:
             events.append("extract")
             schemas.append(config.response_json_schema)
@@ -401,7 +410,8 @@ def test_sprint4_structured_sdk_approval_and_readback(cli, monkeypatch):
     monkeypatch.setattr(models.Models, "generate_content", generate)
     monkeypatch.setattr(httpx.HTTPTransport, "handle_request", handle)
     flags = ("--live", "--country", "in")
-    start = json.loads(cli(*flags, "--request", REQUEST, "--review", "--analyse", "--json"))
+    mode = "--brief" if use_brief else "--analyse"
+    start = json.loads(cli(*flags, "--request", REQUEST, "--review", mode, "--json"))
     assert start["analysis_requested"] and "metrics" not in start and not events
     done = json.loads(
         cli(
@@ -415,7 +425,9 @@ def test_sprint4_structured_sdk_approval_and_readback(cli, monkeypatch):
             "--json",
         )
     )
-    assert events == ["select", "fetch", "extract"] and done["status"] == "analysed"
+    expected = ["select", "fetch", "extract"] + (["summarise"] if use_brief else [])
+    assert events == expected
+    assert done["status"] == ("brief_ready" if use_brief else "analysed")
     assert len(schemas) == 1
     shape = schemas[0]["properties"]["rows"]["items"]
     assert shape["required"] == ["row", "skills"]
@@ -439,8 +451,19 @@ def test_sprint4_structured_sdk_approval_and_readback(cli, monkeypatch):
         monkeypatch.delenv(key)
     assert "private-simulation" not in str(done)
     assert json.loads(cli("--show", start["thread_id"], "--json")) == done
-    assert "INR median" in cli("--show", start["thread_id"])
-    assert events == ["select", "fetch", "extract"]
+    if use_brief:
+        report = done["brief"]
+        assert report["run_notes"]["summary_source"] == "gemini"
+        assert report["summary_metric_ids"] == ["volume", "skill.1", "pay.range"]
+        assert report["recommendations"]["salary_band"] is None
+        directory = tmp_path / "export"
+        output = cli("--show", start["thread_id"], "--export", str(directory))
+        assert "INR 1,000,000" in output and "Hiring outlook" in output
+        assert json.loads((directory / "brief.json").read_text()) == report
+        assert (directory / "brief.md").read_text() in output
+    else:
+        assert "INR median" in cli("--show", start["thread_id"])
+    assert events == expected
 
 
 @pytest.mark.parametrize(
@@ -502,3 +525,22 @@ def test_rate_limit_is_visible_without_reporting_zero_skill_counts(rig, capsys):
     output = capsys.readouterr().out
     assert "Provider extraction rate_limit" in output
     assert "private" not in str(state) + output and "Verified mentions" not in output
+
+
+def test_live_brief_check_roundtrip_and_log_privacy(rig, capsys):
+    from scripts.check_live_brief import verify
+
+    steps, invoke, pages, _ = rig
+    invoke.return_value = message()
+    pages.append([listing(1, description="Private description mentioning SQL")])
+    predict = steps.model.with_structured_output.return_value.invoke
+    predict.side_effect = [
+        {"rows": [{"row": 0, "skills": ["SQL"]}]},
+        {"highlights": ["skill.1"]},
+    ]
+    state = build_graph(steps, RunPolicy(target=1, brief=True)).invoke({"raw_request": REQUEST})
+    assert verify(state)
+    output = capsys.readouterr().out
+    assert "Brief gemini" in output and "Outlook Competitive Low" in output
+    for term in ("Private description", "https://", "Data Analyst", "private-key", "Bangalore"):
+        assert term not in output

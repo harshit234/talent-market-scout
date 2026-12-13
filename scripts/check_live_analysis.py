@@ -4,6 +4,7 @@ import contextlib
 import logging
 import os
 import sys
+from collections.abc import Callable
 from typing import cast
 
 from scout import adzuna
@@ -62,7 +63,7 @@ def report(state: ScoutState) -> bool:
     for name in ("SQL", "Python", "Excel", "Power BI"):
         print("Verified mentions", name, counts.get(name, 0))
     return (
-        state["status"] == "analysed"
+        state["status"] in ("analysed", "brief_ready")
         and demand.count == len(skills.reviewed_ids) == len(state["postings"])
         and bool(skills.ranking)
         and all(1 <= len(b.posting_ids) <= 40 for b in batches)
@@ -70,7 +71,7 @@ def report(state: ScoutState) -> bool:
     )
 
 
-def main() -> int:
+def run_check(policy: RunPolicy, check: Callable[[ScoutState], bool]) -> int:
     logging.disable(logging.CRITICAL)
     if any(not os.getenv(key, "").strip() for key in REQUIRED):
         print("Missing provider settings")
@@ -83,14 +84,17 @@ def main() -> int:
             contextlib.redirect_stderr(sink),
             live_steps("in") as steps,
         ):
-            policy = RunPolicy(target=1, analyse=True)
             result = build_graph(steps, policy).invoke(
                 {"raw_request": "Data Analyst, Bangalore"}
             )
-        return 0 if report(cast(ScoutState, result)) else 1
+        return 0 if check(cast(ScoutState, result)) else 1
     except Exception:
         print("Provider setup or analysis failed. Details suppressed for privacy.")
         return 1
+
+
+def main() -> int:
+    return run_check(RunPolicy(target=1, analyse=True), report)
 
 
 if __name__ == "__main__":
