@@ -10,6 +10,15 @@ Talent Market Scout turns a hiring request into a concise market brief. It searc
 
 [Review Sprint 7](docs/sprints/07/README.md) · [Sprint 6](docs/sprints/06/README.md) · [Sprint 5](docs/sprints/05/README.md) · [Sprint 4](docs/sprints/04/README.md) · [Sprint 3](docs/sprints/03/README.md) · [Sprint 2](docs/sprints/02/README.md) · [Sprint 1](docs/sprints/01/README.md) · [Architecture](docs/sprints/00/Talent_Market_Scout_Sprint_0.pdf)
 
+## Host a password-protected review on Render
+
+[Deploy the FastAPI dashboard to Render](https://render.com/deploy?repo=https://github.com/harshit234/talent-market-scout) using the [free service blueprint](render.yaml). This is a separate single-reviewer deployment. The local server still listens on localhost.
+
+1. Sign in, check the repository and free plan, and enter the four private values in Render. Use a unique, randomly generated password of at least 20 printable ASCII characters for `SCOUT_PASSWORD`. Set `GEMINI_API_KEY`, `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` directly from the providers. Never commit these values.
+2. After deployment, visit the assigned HTTPS address. The username is `scout`. Use the password you set. Only the health endpoint at `/healthz` is public. Use a private browser window and close it to clear cached login credentials.
+3. Choose **New brief → Live → India**. Enter **Data Analyst, Bangalore** and review the plan. Approval consumes provider quota. Check the source postings and download both exports.
+4. Save reports before leaving. [Free instances](https://render.com/docs/free) sleep after 15 idle minutes and lose SQLite history on sleep, restart or redeployment. Use this for short reviews with non-sensitive requests. Automatic code deployment is disabled. Redeploy manually for updates and suspend the service after the review.
+
 ## Run the offline demo
 
 Start with the web dashboard. The included sample runs without API credentials. Use Python 3.12. Clone the repository and enter the project folder. For an existing checkout, run `git pull --ff-only` and reinstall the updated dependencies.

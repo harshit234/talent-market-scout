@@ -103,7 +103,14 @@ def workspace(root: Path, request: Request, response: Response | None = None) ->
         if response is None:
             raise HTTPException(403, "Open the workspace first. Enable local cookies.")
         token = secrets.token_hex(32)
-        response.set_cookie(COOKIE, token, httponly=True, samesite="strict", max_age=2592000)
+        response.set_cookie(
+            COOKIE,
+            token,
+            secure=request.url.scheme == "https",
+            httponly=True,
+            samesite="strict",
+            max_age=2592000,
+        )
     filename = hashlib.sha256(token.encode()).hexdigest() + ".sqlite"
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     return root / filename
@@ -176,9 +183,12 @@ def result(db: Path, turn: Turn, *, save: bool = True) -> dict[str, object]:
     }
 
 
-def create_app(root: Path = Path(".scout/web")) -> FastAPI:
+def create_app(root: Path = Path(".scout/web"), *, public_host: str | None = None) -> FastAPI:
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+    app.add_middleware(
+        TrustedHostMiddleware,
+        allowed_hosts=[public_host] if public_host else ["localhost", "127.0.0.1"],
+    )
     graph = build_graph(SampleSteps(), RunPolicy(brief=True, target=10))
     example = graph.invoke({"raw_request": "Data Analyst, Austin, Texas"})
     sample: MarketBrief = example["brief"]
