@@ -9,8 +9,10 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Send, interrupt
 
+from .brief import make_brief
+from .evidence import timestamp
 from .human import parse_answers, parse_review
-from .metrics import aggregate, timestamp
+from .metrics import aggregate
 from .pay import MARKET_CURRENCY
 from .routing import (
     MAX_EXPANSIONS,
@@ -56,6 +58,7 @@ class Steps(Protocol):
     def queries(self, request: HiringRequest, days: int) -> tuple[JobsQuery, ...]: ...
     def review(self, plan: SearchPlan) -> PlanReview | None: ...
     def extract_skills(self, payload: str, repair: bool) -> object: ...
+    def prioritise(self, payload: str) -> object: ...
     def market(self) -> Market | None: ...
     def choose(
         self, options: tuple[JobsQuery, ...], previous: tuple[Attempt, ...]
@@ -83,7 +86,10 @@ def build_graph(
     checkpointer: BaseCheckpointSaver[Any] | None = None,
 ) -> Workflow:
     """With a checkpointer, both forms use real interrupts. Demos keep scripted input."""
-    run_policy = (policy or RunPolicy()).model_copy(update={"country": steps.market()})
+    base = policy or RunPolicy()
+    run_policy = base.model_copy(
+        update={"country": steps.market(), "analyse": base.analyse or base.brief}
+    )
 
     def intake(state: ScoutInput) -> ScoutState:
         return initial_state(state, run_policy)
@@ -116,6 +122,8 @@ def build_graph(
             reply = steps.answer(tuple(state["questions"]), len(state["answers"]))
             if reply is None:
                 return {"status": "clarification_required"}
+        if state["policy"].brief and reply.asked is None:
+            reply = reply.model_copy(update={"asked": tuple(state["questions"])})
         return {"answers": [*state["answers"], reply]}
 
     def plan(state: ScoutState) -> Update:
@@ -261,6 +269,27 @@ def build_graph(
             "notes": notes,
         }
 
+    def after_metrics(state: ScoutState) -> str:
+        return "write_brief" if state["policy"].brief else END
+
+    def write_brief(state: ScoutState) -> Update:
+        try:
+            select = steps.prioritise if state["policy"].country else None
+            report = make_brief(state, select)
+        except ValueError:
+            return {
+                "status": "verification_failed",
+                "brief": None,
+                "notes": [
+                    *state["notes"],
+                    "Brief withheld because evidence validation failed.",
+                ],
+            }
+        return {
+            "status": "partial_brief" if report.run_notes.partial else "brief_ready",
+            "brief": report,
+        }
+
     builder = StateGraph(ScoutState, input_schema=ScoutInput)
     builder.add_node("intake", intake, input_schema=ScoutInput)
     builder.add_node("scope", scope)
@@ -297,5 +326,7 @@ def build_graph(
     for origin in ("analyse", "analyse_partial"):
         builder.add_conditional_edges(origin, dispatch, ["extract_skills", END])
     builder.add_edge("extract_skills", "merge_metrics")
-    builder.add_edge("merge_metrics", END)
+    builder.add_node("write_brief", write_brief)
+    builder.add_conditional_edges("merge_metrics", after_metrics, ["write_brief", END])
+    builder.add_edge("write_brief", END)
     return builder.compile(checkpointer=checkpointer)

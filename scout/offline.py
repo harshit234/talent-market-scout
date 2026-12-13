@@ -52,6 +52,9 @@ class OfflineSteps:
             ]
         }
 
+    def prioritise(self, payload: str) -> object:
+        raise AssertionError("Offline briefs use the deterministic summary")
+
     def market(self) -> None:
         return None
 
@@ -85,7 +88,7 @@ class OfflineSteps:
         return self.results[index]
 
 
-def analysis_fixture() -> FetchResult:
+def analysis_fixture(role: str = "Data Analyst") -> FetchResult:
     """Ten synthetic ads with the five annual midpoints from the architecture review."""
     now = datetime(2026, 7, 1, 12, tzinfo=UTC)
     records = []
@@ -107,7 +110,7 @@ def analysis_fixture() -> FetchResult:
         records.append(
             Posting(
                 source_id=f"fixture:{i + 1:02d}",
-                title="Data Analyst",
+                title=role,
                 location="Austin, Texas",
                 description=description,
                 employer=["Sample Labs", "Sample Data", "Sample Metrics"][i % 3],

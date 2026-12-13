@@ -5,6 +5,8 @@ from typing import Annotated, Literal, TypedDict
 
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt, StringConstraints, TypeAdapter
 
+from .report import MarketBrief
+
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Market = Literal["in", "us", "gb"]
 Order = Literal["date", "relevance"]
@@ -20,6 +22,9 @@ Status = Literal[
     "partial_evidence",
     "analysed",
     "partial_analysis",
+    "brief_ready",
+    "partial_brief",
+    "verification_failed",
 ]
 
 
@@ -29,6 +34,7 @@ class Record(BaseModel):
 
 class RunPolicy(Record):
     analyse: bool = False
+    brief: bool = False
     country: Market | None = None
     target: PositiveInt = 50
     review_required: bool = False
@@ -266,7 +272,7 @@ class ScoutState(ScoutInput):
     status: Status
     batches: Annotated[dict[str, BatchResult], merge_batches]
     metrics: MarketMetrics | None
-    brief: None
+    brief: MarketBrief | None
 
 
 def initial_state(data: ScoutInput, policy: RunPolicy) -> ScoutState:

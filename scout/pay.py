@@ -2,9 +2,9 @@
 
 import math
 import re
-from decimal import ROUND_HALF_UP, Decimal
-from statistics import quantiles
+from decimal import Decimal
 
+from .evidence import money, quartiles
 from .state import Compensation, PayObservation, Posting
 
 MARKET_CURRENCY = {"in": "INR", "gb": "GBP", "us": "USD"}
@@ -64,10 +64,6 @@ def advertised(text: str) -> tuple[str, str, float, float, str] | None:
     low = float(m["low"].replace(",", "")) * scale
     high = float((m["high"] or m["low"]).replace(",", "")) * scale
     return currency, PERIODS.get(unit, "annual"), low, high, m[0]
-
-
-def money(value: Decimal) -> float:
-    return float(value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
 
 def observation(ad: Posting, target: str) -> PayObservation:
@@ -136,13 +132,8 @@ def compensation(ads: list[Posting], currency: str) -> Compensation:
     records = [observation(ad, currency) for ad in ads]
     disclosed = [r.source_id for r in records if r.disclosed]
     comparable = [r.source_id for r in records if r.annual_midpoint is not None]
-    values = [Decimal(str(r.annual_midpoint)) for r in records if r.annual_midpoint is not None]
-    # Inclusive linear interpolation at (n - 1) * p, globally across all ads.
-    p25 = median = p75 = None
-    if len(values) == 1:
-        p25 = median = p75 = money(values[0])
-    elif values:
-        p25, median, p75 = map(money, quantiles(values, n=4, method="inclusive"))
+    values = [r.annual_midpoint for r in records if r.annual_midpoint is not None]
+    p25, median, p75 = quartiles(values) or (None, None, None)
     return Compensation(
         currency=currency,
         disclosed_ids=disclosed,

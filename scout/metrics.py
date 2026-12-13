@@ -1,30 +1,12 @@
 """Merge by posting ID and compute global metrics in Python, independently of batch order."""
 
 from collections.abc import Iterable
-from datetime import UTC, datetime, timedelta
+from datetime import datetime
 
+from .evidence import employer_key, recency
 from .pay import compensation
 from .skills import canonical_skill
 from .state import BatchResult, Demand, Frequency, MarketMetrics, Posting, Skills
-
-UNKNOWN = {
-    "unknown",
-    "n/a",
-    "confidential",
-    "undisclosed",
-    "not disclosed",
-    "company confidential",
-}
-
-
-def timestamp(value: str | None) -> datetime | None:
-    if not value:
-        return None
-    try:
-        date = datetime.fromisoformat(value)
-        return date.astimezone(UTC) if date.tzinfo else None
-    except (ValueError, OverflowError):
-        return None
 
 
 def frequencies(pairs: Iterable[tuple[str, str]]) -> list[Frequency]:
@@ -44,16 +26,12 @@ def frequencies(pairs: Iterable[tuple[str, str]]) -> list[Frequency]:
 def demand(ads: list[Posting], as_of: datetime | None) -> Demand:
     dated, recent, unknown, employers = [], [], [], []
     for ad in ads:
-        date = timestamp(ad.posted_at)
-        if date and as_of and date <= as_of:
+        is_recent = recency(ad.posted_at, as_of)
+        if is_recent is not None:
             dated.append(ad.source_id)
-            if as_of - date <= timedelta(days=7):
+            if is_recent:
                 recent.append(ad.source_id)
-        if (
-            ad.employer
-            and ad.employer.strip()
-            and ad.employer.strip().casefold() not in UNKNOWN
-        ):
+        if employer_key(ad.employer) and ad.employer:
             employers.append((ad.employer, ad.source_id))
         else:
             unknown.append(ad.source_id)
