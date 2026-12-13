@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "talent-market-scout"
-version = "0.5.0"
+version = "0.6.0"
 description = "A bounded LangGraph workflow for hiring market research"
 requires-python = ">=3.12"
 dependencies = [
@@ -17,6 +17,8 @@ dependencies = [
     "tenacity>=9,<10",
     "python-dotenv>=1.1,<2",
     "pydantic>=2.12,<3",
+    "fastapi>=0.120,<1",
+    "uvicorn>=0.35,<1",
 ]
 
 [project.optional-dependencies]
@@ -24,9 +26,13 @@ dev = ["pytest>=9,<10", "ruff>=0.15,<1", "mypy>=1.15,<3"]
 
 [project.scripts]
 talent-scout = "scout.__main__:main"
+talent-scout-web = "scout.web:main"
 
 [tool.setuptools]
 packages = ["scout"]
+
+[tool.setuptools.package-data]
+scout = ["static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
