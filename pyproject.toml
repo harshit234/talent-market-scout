@@ -30,6 +30,7 @@ talent-scout-web = "scout.web:main"
 
 [tool.setuptools]
 packages = ["scout"]
+include-package-data = false
 
 [tool.setuptools.package-data]
 scout = ["static/*"]
