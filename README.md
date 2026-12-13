@@ -1,12 +1,12 @@
 # Talent Market Scout
 
-Talent Market Scout turns a hiring request into a traceable sample of job postings. It measures demand, advertised pay and requested skills. LangGraph controls clarification, optional plan review, retrieval and batch analysis. Each count links back to the ads that contributed to it.
+Talent Market Scout turns a hiring request into a concise market brief. It searches Adzuna, removes duplicate ads and shows how many postings support each finding about demand, pay and skills. A bounded LangGraph workflow controls each step, including clarification, human review and the final hiring outlook.
 
-**Sprint 4 is ready for review.** Try the ten-ad example offline, or opt in to live analysis with Gemini and Adzuna. The CLI returns metrics and supporting evidence. The hiring outlook and client brief are planned for Sprint 5.
+**Sprint 5 is ready for review.** Open the [sample brief](docs/sprints/05/brief/brief.md), [inspect its JSON evidence](docs/sprints/05/brief/brief.json) or [see how a vague request is clarified](docs/sprints/05/brief-clarified/brief.md). These two examples use synthetic data.
 
-**Live check passed on 12 December 2026.** [GitHub Actions](https://github.com/harshit234/talent-market-scout/actions/runs/49001978249) passed 250 tests and processed 49 Data Analyst listings in Bangalore. Fourteen were posted within seven days. Six disclosed pay, but none qualified for an annual INR comparison, so the analysis withheld the salary distribution.
+**Live check passed on 13 December 2026.** [GitHub Actions](https://github.com/harshit234/talent-market-scout/actions/runs/49067364276) passed 323 tests and produced a ten-finding brief from 50 linked Data Analyst ads in Bangalore. Sixteen employers had posted in seven days, triggering **Hard to fill** under the competition rule. Five ads disclosed pay and none supported an annual INR comparison, so the brief withheld a recommended salary band.
 
-[Review Sprint 4](docs/sprints/04/README.md) · [Inspect the synthetic analysis](docs/sprints/04/trace.json) · [Sprint 3](docs/sprints/03/README.md) · [Sprint 2](docs/sprints/02/README.md) · [Sprint 1](docs/sprints/01/README.md) · [Architecture](docs/sprints/00/Talent_Market_Scout_Sprint_0.pdf)
+[Review Sprint 5](docs/sprints/05/README.md) · [Sprint 4](docs/sprints/04/README.md) · [Sprint 3](docs/sprints/03/README.md) · [Sprint 2](docs/sprints/02/README.md) · [Sprint 1](docs/sprints/01/README.md) · [Architecture](docs/sprints/00/Talent_Market_Scout_Sprint_0.pdf)
 
 ## Run the offline demo
 
@@ -22,7 +22,7 @@ cd talent-market-scout
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe -m scout --demo analysis
+.\.venv\Scripts\python.exe -m scout --demo brief
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
@@ -32,11 +32,15 @@ py -3.12 -m venv .venv
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
-python -m scout --demo analysis
+python -m scout --demo brief
 python -m pytest -q
 ```
 
-In the synthetic demo, seven of ten ads mention SQL. Five have comparable annual pay. The median is USD 90,000 and the middle half runs from USD 80,000 to USD 100,000. Use `python -m scout --demo analysis --json` for the underlying listings and batch evidence.
+In the synthetic demo, seven of ten ads mention SQL. Five have comparable annual pay. The median is USD 90,000 and the middle half runs from USD 80,000 to USD 100,000. The brief marks the outlook as a low-confidence planning assumption because only ten ads qualify.
+
+### Export the two formats
+
+Run `python -m scout --demo brief --export .scout/demo` for a standalone `brief.json` and `brief.md`. Use a new folder for each export so an earlier review stays intact. To inspect all listings and batch evidence, run `python -m scout --demo brief --json`. On Windows, use `.\.venv\Scripts\python.exe` in place of `python`.
 
 ### Pause and resume an offline request
 
@@ -51,16 +55,18 @@ Use `python -m scout --show THREAD_ID --json` to inspect the saved questions, an
 
 The local database defaults to `.scout/checkpoints.sqlite`. It contains the text you enter and any retrieved listings. Use example data and keep the database private. The [review guide](docs/sprints/02/README.md) explains the JSON interface, concurrency limits and restart tests.
 
-## Opt in to live analysis
+## Create a live brief
 
 Use the [setup and review guide](docs/sprints/03/README.md#run-a-live-check-on-your-machine) to configure the three credentials in a private local `.env`. The [template](.env.example) contains empty credential fields. The first command checks presence only. The second creates a plan and waits for your decision before contacting Gemini and Adzuna.
 
 ```shell
 python -m scout --check-config
-python -m scout --live --country in --request "Data Analyst, Bangalore" --review --analyse
+python -m scout --live --country in --request "Data Analyst, Bangalore" --review --brief --export .scout/bangalore
 ```
 
-`--analyse` sends retrieved titles and description excerpts to Gemini to extract skills. Python verifies the matched text and calculates the metrics locally. Omit the flag for retrieval only. The choice is saved when a thread starts, so leave it off the resume command. Live calls consume provider quota.
+`--brief` includes analysis. Gemini selects an allowed search, extracts candidate skills from listing excerpts and can highlight one or two verified findings. Python verifies the evidence, computes the figures and sets the outlook. Live calls consume provider quota. Use `--analyse` alone for metrics or omit both flags for retrieval only.
+
+The thread remembers the chosen mode. Resume with `python -m scout --resume THREAD_ID --live --country in --export .scout/bangalore`. To export an already completed brief without provider calls, use `python -m scout --show THREAD_ID --export .scout/copy`. Keep local exports private. They include your request, answers and source links.
 
 Use `in` for India, `us` for the United States or `gb` for the United Kingdom. Keep the original `--live --country` flags when resuming. To inspect a completed run without credentials, use `python -m scout --show THREAD_ID --json`. The `searches[].added_ids` values link to `listings[].source_id`. A partial sample or failed call is labelled explicitly.
 
@@ -70,6 +76,9 @@ The original [nine traces](docs/sprints/01/traces.json) remain available as repe
 
 | Command | What to look for |
 | --- | --- |
+| `python -m scout --demo brief` | A ten-ad sample with a pay recommendation, skill ranking and outlook. |
+| `python -m scout --demo brief-clarified` | The brief records how “Engineer, Texas” became Data Engineer in Austin. |
+| `python -m scout --demo analysis` | Inspect the metrics without generating a brief. |
 | `python -m scout --demo sparse` | Three searches return nine records with seven unique IDs. |
 | `python -m scout --demo clear` | A fully specified request skips clarification. |
 | `python -m scout --demo ambiguous` | “Engineer, Texas” produces two questions and stops before fetching. |
@@ -115,13 +124,18 @@ flowchart TD
     V -->|No| W[Return evidence]
     V -->|Yes| X[Extract skills in batches]
     X --> Y[Merge and compute metrics]
+    Y --> Z{Brief requested?}
+    Z -->|No| AA[Return metrics]
+    Z -->|Yes| AB{Evidence checks pass?}
+    AB -->|No| AC[Withhold brief]
+    AB -->|Yes| AD[Return complete or partial brief]
 ```
 
 The [47 original cases](docs/sprints/00/Sprint_0_Routing_Cases.csv) drive [tests of the actual transitions](tests/test_routing_cases.py). The [workflow tests](tests/test_workflow.py) also check independent runs, partial failures, duplicate records, invalid input and a 201-record handoff.
 
 ## Current limits
 
-The parser expects `role, location` and recognises a small set of ambiguous phrases. The single-machine CLI serialises writes to one SQLite database. Anyone with access to the database can read its threads. The small title and location dictionaries can miss valid matches. Live verification covers one role and city. Job snippets can omit skills or pay. The application withholds a salary distribution when no comparable amounts can be verified. Counts describe the retrieved sample.
+The parser expects `role, location` and recognises a small set of ambiguous phrases. The single-machine CLI serialises writes to one SQLite database. Anyone with access to the database can read its threads. The small title and location dictionaries can miss valid matches. Live verification covers one role and city. Job snippets can omit skills or pay. Fewer than five comparable ads means no recommended salary band. The hiring outlook uses employer activity as a proxy for competition. It cannot measure the number of candidates or predict time to hire. Counts describe the retrieved sample.
 
 ## Delivery plan
 
@@ -131,8 +145,8 @@ The parser expects `role, location` and recognises a small set of ambiguous phra
 | 1 | Compiled StateGraph, typed state and offline routing tests | Approved |
 | 2 | Clarification, checkpointed resume and optional plan review | Approved |
 | 3 | Model-bound jobs tool, relevance filtering, deduplication and bounded retries | Approved |
-| 4 | Batch analysis, pay normalization, skill counts and demand metrics | In review |
-| 5 | Validated brief, evidence links, confidence labels and outlook | Planned |
+| 4 | Batch analysis, pay normalization, skill counts and demand metrics | Approved |
+| 5 | Validated brief, evidence links, confidence labels and outlook | In review |
 | 6 | Web interface, human input and report downloads | Planned |
 | 7 | Failure recovery, large samples and evidence checks | Planned |
 | 8 | Setup guide, two sample runs, write-up and demo | Planned |
