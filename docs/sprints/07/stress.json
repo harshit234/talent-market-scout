@@ -1,0 +1,119 @@
+{
+  "python": "3.12.16",
+  "platform": "Linux",
+  "repeats_per_case": 9,
+  "baseline_commit": "01c506a0ce737f7c3e38fd9a3a2fd07ce0c776c7",
+  "scope": "Synthetic listings, compiled graph, JSON validation and Markdown rendering. No network or SQLite.",
+  "before": [
+    {
+      "unique": 50,
+      "batches": 2,
+      "long_text": false,
+      "median_ms": 9.7,
+      "min_ms": 8.5,
+      "max_ms": 12.0,
+      "brief_bytes": 25065
+    },
+    {
+      "unique": 200,
+      "batches": 5,
+      "long_text": false,
+      "median_ms": 24.6,
+      "min_ms": 21.4,
+      "max_ms": 31.7,
+      "brief_bytes": 89069
+    },
+    {
+      "unique": 201,
+      "batches": 6,
+      "long_text": false,
+      "median_ms": 23.8,
+      "min_ms": 21.9,
+      "max_ms": 95.1,
+      "brief_bytes": 89488
+    },
+    {
+      "unique": 750,
+      "batches": 19,
+      "long_text": false,
+      "median_ms": 87.2,
+      "min_ms": 78.6,
+      "max_ms": 211.9,
+      "brief_bytes": 323801
+    },
+    {
+      "unique": 1000,
+      "batches": 25,
+      "long_text": false,
+      "median_ms": 131.0,
+      "min_ms": 106.1,
+      "max_ms": 281.7,
+      "brief_bytes": 430893
+    },
+    {
+      "unique": 201,
+      "batches": 34,
+      "long_text": true,
+      "median_ms": 49.6,
+      "min_ms": 41.1,
+      "max_ms": 94.6,
+      "brief_bytes": 89542
+    }
+  ],
+  "after": [
+    {
+      "unique": 50,
+      "batches": 2,
+      "long_text": false,
+      "median_ms": 8.5,
+      "min_ms": 8.3,
+      "max_ms": 10.5,
+      "brief_bytes": 25065
+    },
+    {
+      "unique": 200,
+      "batches": 5,
+      "long_text": false,
+      "median_ms": 21.8,
+      "min_ms": 20.8,
+      "max_ms": 28.4,
+      "brief_bytes": 89069
+    },
+    {
+      "unique": 201,
+      "batches": 6,
+      "long_text": false,
+      "median_ms": 23.2,
+      "min_ms": 20.0,
+      "max_ms": 84.0,
+      "brief_bytes": 89488
+    },
+    {
+      "unique": 750,
+      "batches": 19,
+      "long_text": false,
+      "median_ms": 71.3,
+      "min_ms": 65.6,
+      "max_ms": 168.1,
+      "brief_bytes": 323801
+    },
+    {
+      "unique": 1000,
+      "batches": 25,
+      "long_text": false,
+      "median_ms": 100.5,
+      "min_ms": 90.4,
+      "max_ms": 180.6,
+      "brief_bytes": 430893
+    },
+    {
+      "unique": 201,
+      "batches": 34,
+      "long_text": true,
+      "median_ms": 36.9,
+      "min_ms": 33.6,
+      "max_ms": 78.5,
+      "brief_bytes": 89542
+    }
+  ]
+}

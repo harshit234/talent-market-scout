@@ -2,13 +2,13 @@
 
 Talent Market Scout turns a hiring request into a concise market brief. It searches Adzuna, removes duplicate ads and shows how many postings support each finding about demand, pay and skills. A bounded LangGraph workflow controls each step, including clarification, human review and the final hiring outlook.
 
-**Sprint 6 is ready for review.** [Open the web walkthrough](docs/sprints/06/README.md) · [Inspect the sample brief](docs/sprints/05/brief/brief.md) · [Check its source IDs](docs/sprints/05/brief/brief.json)
+**Sprint 7 is ready for review.** [Review the recovery and evidence checks](docs/sprints/07/README.md) · [Inspect benchmark data](docs/sprints/07/stress.json) · [Open the dashboard walkthrough](docs/sprints/06/README.md)
 
 ![Talent Market Scout dashboard with a synthetic Data Analyst brief for Austin](docs/sprints/06/dashboard.jpg)
 
-**Verified on 13 December 2026.** [GitHub Actions](https://github.com/harshit234/talent-market-scout/actions/runs/49071274865) passed 349 tests and a browser walkthrough at five screen widths. A separate live web API check reviewed 50 Data Analyst listings in Bangalore, verified both report formats and rejected a repeated approval.
+**Verified on 13 December 2026.** [GitHub Actions](https://github.com/harshit234/talent-market-scout/actions/runs/49128318097) passed 415 offline tests and a Chromium walkthrough at five screen widths. A live web API check processed 50 Data Analyst listings in Bangalore, verified both export formats against the saved report and rejected a repeated approval.
 
-[Review Sprint 6](docs/sprints/06/README.md) · [Sprint 5](docs/sprints/05/README.md) · [Sprint 4](docs/sprints/04/README.md) · [Sprint 3](docs/sprints/03/README.md) · [Sprint 2](docs/sprints/02/README.md) · [Sprint 1](docs/sprints/01/README.md) · [Architecture](docs/sprints/00/Talent_Market_Scout_Sprint_0.pdf)
+[Review Sprint 7](docs/sprints/07/README.md) · [Sprint 6](docs/sprints/06/README.md) · [Sprint 5](docs/sprints/05/README.md) · [Sprint 4](docs/sprints/04/README.md) · [Sprint 3](docs/sprints/03/README.md) · [Sprint 2](docs/sprints/02/README.md) · [Sprint 1](docs/sprints/01/README.md) · [Architecture](docs/sprints/00/Talent_Market_Scout_Sprint_0.pdf)
 
 ## Run the offline demo
 
@@ -137,9 +137,15 @@ flowchart TD
 
 The [47 original cases](docs/sprints/00/Sprint_0_Routing_Cases.csv) drive [tests of the actual transitions](tests/test_routing_cases.py). The [workflow tests](tests/test_workflow.py) also check independent runs, partial failures, duplicate records, invalid input and a 201-record handoff.
 
+## Check recovery and performance
+
+In the dashboard, start an offline Data Analyst search in Austin, Texas and set the target to 12 at approval. The demo has ten ads. On the partial brief, open **Run notes → Review a new search**. The role, location and mode carry over to a fresh request. Review the new target and window before approving. The first result stays in run history.
+
+To repeat the [offline benchmark](docs/sprints/07/README.md#performance-measurements), run `python -m scripts.stress --repeats 9` from the repository root with the development environment active. The synthetic cases cover 50 to 1,000 postings. Timings exclude network calls, database writes and the browser.
+
 ## Current limits
 
-The parser expects `role, location` and recognises a small set of ambiguous phrases. The CLI and local web app use separate SQLite checkpoints. Access to the files gives access to saved requests and results. The dashboard is designed for one trusted machine and has no public account system. The small title and location dictionaries can miss valid matches. Live verification covers one role and city. Job snippets can omit skills or pay. Fewer than five comparable ads means no recommended salary band. The hiring outlook uses employer activity as a proxy for competition. It cannot measure the number of candidates or predict time to hire. Counts describe the retrieved sample.
+The parser expects `role, location` and recognises a small set of ambiguous phrases. The CLI and local web app use separate SQLite checkpoints. Access to the files gives access to saved requests and results. The dashboard is designed for one trusted machine and has no public account system. The small title and location dictionaries can miss valid matches. Live verification covers one role and city. Job snippets can omit skills or pay. Fewer than five comparable ads means no recommended salary band. The hiring outlook uses employer activity as a proxy for competition. It cannot measure the number of candidates or predict time to hire. Counts describe the retrieved sample. Export checks establish consistency with the included source rows. They cannot authenticate those rows or recover text missing from an ad.
 
 ## Delivery plan
 
@@ -151,8 +157,8 @@ The parser expects `role, location` and recognises a small set of ambiguous phra
 | 3 | Model-bound jobs tool, relevance filtering, deduplication and bounded retries | Approved |
 | 4 | Batch analysis, pay normalization, skill counts and demand metrics | Approved |
 | 5 | Validated brief, evidence links, confidence labels and outlook | Approved |
-| 6 | Web interface, human input and report downloads | In review |
-| 7 | Failure recovery, large samples and evidence checks | Planned |
+| 6 | Web interface, human input and report downloads | Approved |
+| 7 | Failure recovery, large samples and evidence checks | In review |
 | 8 | Setup guide, two sample runs, write-up and demo | Planned |
 
 Each sprint ends with a review of changes, verification results, limitations and the next milestone.
