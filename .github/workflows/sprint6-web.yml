@@ -1,0 +1,44 @@
+name: Sprint 6 web workspace
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sprint6-web.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned dependencies
+        run: python -m pip install -q -r requirements-dev.txt
+      - name: Run offline tests and quality checks
+        run: |
+          python -Werror -m pytest -q
+          python -m ruff check scout scripts tests
+          python -m ruff format --check scout scripts tests
+          python -m mypy scout scripts
+      - name: Verify the offline browser journey in Chromium
+        run: |
+          python -m pip install -q playwright==1.62.0
+          python -m scout.web &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl -fsS --retry 12 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/ -o /dev/null
+          python tests/browser_smoke.py --chromium "$(command -v google-chrome)"
+      - name: Check live web approval and paired exports
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+        run: python -m scripts.check_live_web

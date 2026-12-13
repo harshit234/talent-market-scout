@@ -569,3 +569,51 @@ def test_summary_failures_are_categorised_without_retries(rig, capsys, reply, ca
     output = capsys.readouterr().out
     assert f"Provider summary {category}" in output and "Brief fallback" in output
     assert "private" not in state["brief"].model_dump_json() + output
+
+
+def test_live_web_approval_trace_and_readback(rig, tmp_path, monkeypatch):
+    from contextlib import nullcontext
+
+    from fastapi.testclient import TestClient
+
+    from scout.web import create_app
+
+    steps, invoke, pages, sent = rig
+    monkeypatch.chdir(tmp_path)
+    for key in REQUIRED:
+        monkeypatch.setenv(key, "private-provider-secret")
+    monkeypatch.setattr("scout.web.live_steps", lambda country: nullcontext(steps))
+    invoke.return_value = message()
+    pages.append(
+        [listing(1, description="SQL, Python. Salary: 8-12 LPA. Private unrelated copy.")]
+    )
+    predict = steps.model.with_structured_output.return_value.invoke
+    predict.side_effect = [
+        {"rows": [{"row": 0, "skills": ["SQL"]}]},
+        {"highlights": ["skill.1"]},
+    ]
+    with TestClient(
+        create_app(tmp_path / "db"), base_url="http://localhost", headers={"X-Scout": "1"}
+    ) as c:
+        assert c.get("/api/workspace").json()["live"]
+        review = c.post("/api/runs", json={"request": REQUEST, "country": "in"}).json()
+        assert review["status"] == "review_required" and not sent
+        invoke.assert_not_called()
+        path = "/api/runs/" + review["thread_id"]
+        payload = {
+            "interrupt_id": review["interrupt_id"],
+            "reply": {"action": "edit", "target": 1},
+        }
+        done = c.post(path + "/resume", json=payload).json()
+        assert done["status"] == "brief_ready" and done["country"] == "in"
+        assert done["charts"]["pay"]["median"] == 1_000_000
+        assert done["brief"]["run_notes"]["summary_source"] == "gemini"
+        assert done["brief"]["sources"][0]["url"] == "https://example.org/listing/1"
+        assert "private-provider-secret" not in str(done)
+        assert "Private unrelated copy" not in str(done)
+        assert c.post(path + "/resume", json=payload).status_code == 409
+        for key in REQUIRED:
+            monkeypatch.delenv(key)
+        assert c.get(path).json() == done
+        assert c.get(path + "/brief.json").json() == done["brief"]
+        assert len(sent) == 1 and predict.call_count == 2
