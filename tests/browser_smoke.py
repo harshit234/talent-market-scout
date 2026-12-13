@@ -112,7 +112,9 @@ with sync_playwright() as playwright:
     page.uncheck("[name=review]")
     click("#start [type=submit]")
     expect(find(".decision")).to_contain_text("No matching postings")
-    click(".new")
+    click("[data-action=review-again]")
+    expect(find("#start [name=request]")).to_have_value("Data Analyst, Bangalore")
+    expect(find("#start [name=review]")).to_be_checked()
     click("[data-fill='Data Analyst, Austin, Texas']")
     click("#start [type=submit]")
     page.fill("[name=target]", "12")
@@ -120,9 +122,17 @@ with sync_playwright() as playwright:
     expect(find(".notice")).to_contain_text("Partial brief")
     click(".notice")
     expect(find(".prose")).to_contain_text("Warnings")
+    click("[data-action=review-again]")
+    click("#start [type=submit]")
+    expect(find("#plan")).to_contain_text("No searches yet")
+    click("#plan [type=submit]")
+    expect(find(".stat.iris strong")).to_have_text("10")
+    click("nav [data-action=history]")
+    expect(find(".history .run-link")).to_have_count(5)
+    expect(find(".history")).to_contain_text("Partial brief")
     assert not errors, errors
     browser.close()
     print(
         "Passed: 5 viewport widths, source filters, demo limits, clarification, reload, "
-        "plan edit, downloads, cancellation, empty and partial results."
+        "plan edit, downloads, cancellation, empty results and reviewed recovery."
     )

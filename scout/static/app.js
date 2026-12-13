@@ -359,6 +359,7 @@ function notes(b) {
       }[n.summary_source]
     }</p>
     ${n.warnings.length ? html`<h3>Warnings</h3><ul>${n.warnings.map((w) => html`<li>${w}</li>`)}</ul>` : ""}
+    ${n.partial ? action("review-again", "Review a new search", "clock", "secondary") : ""}
     <h3>Assumptions</h3><ul>${n.assumptions.map((x) => html`<li>${x}</li>`)}</ul>
     <p>${b.hiring_outlook.reason}</p></section>`;
 }
@@ -450,7 +451,9 @@ function decision(t) {
           : html`${t.notes.map((note) => html`<p>${note}</p>`)}
         ${!t.country && t.status === "no_results" ? html`<p>The demo covers Data Analyst and Data Engineer in Austin, Texas. Choose live data for another market.</p>` : ""}
         <p>${t.search_count} searches · ${t.unique_records} unique postings</p>
-        ${action("new", "Start another brief", "plus", "primary")}`
+        ${["source_failed", "no_results"].includes(t.status)
+          ? action("review-again", "Review a new search", "clock", "primary")
+          : action("new", "Start another brief", "plus", "primary")}`
     }
       ${t.interrupt_id ? action("history", "Pause and leave", null, "text-btn leave") : ""}
     </section>`;
@@ -642,6 +645,18 @@ document.addEventListener("click", async (event) => {
       render();
       window.scrollTo(0, 0);
       break;
+    case "review-again": {
+      const t = state.run;
+      dialog(requestForm());
+      $("#mode").value = t.country ? "live" : "";
+      $("#mode").dispatchEvent(new Event("change", { bubbles: true }));
+      if (t.country) $("#start [name=country]").value = t.country;
+      $("#start [name=request]").value = t.request.role + ", " + t.request.location;
+      $("#start [name=review]").checked = true;
+      $("#start [name=review]").disabled = true;
+      $("#dialog-title").textContent = "Review a new search";
+      break;
+    }
     case "new":
       document.body.classList.remove("drawer");
       dialog(requestForm());
@@ -734,7 +749,7 @@ document.addEventListener("submit", async (e) => {
   if (f.id === "start") {
     const payload = {
       request: values.request,
-      review: !!values.review,
+      review: f.elements.review.checked,
       country: values.mode ? values.country : null,
     };
     return waitFor(payload.review ? "Preparing plan…" : "Running workflow…", async () =>
