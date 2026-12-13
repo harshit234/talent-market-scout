@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from scout.provider import CATEGORIES
 from scout.render import export, markdown
 from scout.report import MarketBrief
 from scout.state import RunPolicy, ScoutState
@@ -20,6 +21,9 @@ def verify(state: ScoutState) -> bool:
         export(brief, folder)
         restored = MarketBrief.model_validate_json((folder / "brief.json").read_bytes())
         text = (folder / "brief.md").read_text(encoding="utf-8")
+    for category in sorted(CATEGORIES | {"invalid_output", "invalid_keys"}):
+        if f"Summary selection failed ({category})." in brief.run_notes.warnings:
+            print("Provider summary", category)
     outlook = brief.hiring_outlook
     print(
         "Brief",

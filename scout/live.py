@@ -134,7 +134,12 @@ class LiveSteps:
         schema = {
             "type": "object",
             "required": ["highlights"],
-            "properties": {"highlights": {"type": "array", "items": {"type": "string"}}},
+            "properties": {
+                "highlights": {
+                    "type": "array",
+                    "items": {"type": "string", "enum": list(json.loads(payload))},
+                }
+            },
         }
         selector = self.model.with_structured_output(schema, method="json_schema")
         return selector.invoke(

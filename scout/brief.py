@@ -3,12 +3,13 @@
 import json
 from collections.abc import Callable
 
-from pydantic import Field
+from pydantic import Field, ValidationError
 
 from .evidence import confidence, outlook_rule, timestamp
 from .listings import safe_link
 from .metrics import aggregate
 from .pay import MARKET_CURRENCY
+from .provider import classify
 from .report import (
     Clarification,
     HiringOutlook,
@@ -251,22 +252,29 @@ def checked_metrics(state: ScoutState) -> MarketMetrics:
     return expected
 
 
-def choose(facts: list[Insight], select: Selector | None) -> tuple[list[str], Origin]:
+def choose(
+    facts: list[Insight], select: Selector | None
+) -> tuple[list[str], Origin, str | None]:
     choices = {
         f.metric_id: {"finding": f.finding, "confidence": f.confidence}
         for f in facts
         if f.metric_id != "volume"
     }
-    if select is not None:
-        try:
-            keys = Highlights.model_validate(select(json.dumps(choices))).highlights
-            if len(set(keys)) == len(keys) and all(key in choices for key in keys):
-                return ["volume", *keys], "gemini"
-        except Exception:
-            # A model response or SDK exception may contain sensitive text. Never persist it.
-            pass
     second = "skill.1" if "skill.1" in choices else "recency"
-    return ["volume", second, "pay.range"], "fallback" if select is not None else "template"
+    default = ["volume", second, "pay.range"]
+    if select is None:
+        return default, "template", None
+    try:
+        keys = Highlights.model_validate(select(json.dumps(choices))).highlights
+        if len(set(keys)) == len(keys) and all(key in choices for key in keys):
+            return ["volume", *keys], "gemini", None
+        reason = "invalid_keys"
+    except ValidationError:
+        reason = "invalid_output"
+    except Exception as exc:
+        # Never persist raw SDK exceptions, URLs or model responses.
+        reason = classify(exc)
+    return default, "fallback", f"Summary selection failed ({reason})."
 
 
 def make_brief(state: ScoutState, select: Selector | None = None) -> MarketBrief:
@@ -276,7 +284,7 @@ def make_brief(state: ScoutState, select: Selector | None = None) -> MarketBrief
     if not role or not location or not plan:
         raise ValueError("Missing scope")
     facts = findings(metrics, role, location)
-    keys, origin = choose(facts, select)
+    keys, origin, warning = choose(facts, select)
     sentences = {f.metric_id: f.finding for f in facts}
     assumptions = [
         "Counts describe the retrieved sample. Employer activity is a proxy for competition. "
@@ -312,7 +320,7 @@ def make_brief(state: ScoutState, select: Selector | None = None) -> MarketBrief
         retrieval_partial=metrics.retrieval_partial,
         partial=metrics.retrieval_partial or bool(metrics.skills.failed_ids),
         assumptions=assumptions,
-        warnings=list(state["notes"]),
+        warnings=[*state["notes"], warning] if warning else list(state["notes"]),
         summary_source=origin,
     )
     return MarketBrief(

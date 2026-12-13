@@ -378,6 +378,8 @@ def test_structured_sdk_approval_and_readback(cli, monkeypatch, tmp_path, use_br
             highlights = json.loads(contents[0].parts[0].text)
             assert all(set(v) == {"finding", "confidence"} for v in highlights.values())
             assert "8-12 LPA" not in str(highlights)
+            choice = config.response_json_schema["properties"]["highlights"]["items"]
+            assert choice == {"type": "string", "enum": list(highlights)}
             part = types.Part.from_text(
                 text=json.dumps({"highlights": ["skill.1", "pay.range"]})
             )
@@ -544,3 +546,26 @@ def test_live_brief_check_roundtrip_and_log_privacy(rig, capsys):
     assert "Brief gemini" in output and "Outlook Competitive Low" in output
     for term in ("Private description", "https://", "Data Analyst", "private-key", "Bangalore"):
         assert term not in output
+
+
+@pytest.mark.parametrize(
+    "reply,category",
+    [
+        (sdk_error(429), "rate_limit"),
+        ({"highlights": ["invented"]}, "invalid_keys"),
+        ({"highlights": []}, "invalid_output"),
+    ],
+)
+def test_summary_failures_are_categorised_without_retries(rig, capsys, reply, category):
+    from scripts.check_live_brief import verify
+
+    steps, invoke, pages, _ = rig
+    invoke.return_value = message()
+    pages.append([listing(1, description="SQL")])
+    predict = steps.model.with_structured_output.return_value.invoke
+    predict.side_effect = [{"rows": [{"row": 0, "skills": ["SQL"]}]}, reply]
+    state = build_graph(steps, RunPolicy(target=1, brief=True)).invoke({"raw_request": REQUEST})
+    assert verify(state) and predict.call_count == 2
+    output = capsys.readouterr().out
+    assert f"Provider summary {category}" in output and "Brief fallback" in output
+    assert "private" not in state["brief"].model_dump_json() + output
