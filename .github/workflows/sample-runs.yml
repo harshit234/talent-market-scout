@@ -1,0 +1,40 @@
+name: Capture two research examples
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sample-runs.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q -c requirements-dev.txt .
+      - name: Run the clear and clarified searches
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+        run: python -m scripts.capture_samples .scout/research
+      - name: Stage reports for review
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-examples
+          path: |
+            .scout/research/*/brief.json
+            .scout/research/*/brief.md
+            .scout/research/*/run.json
+          if-no-files-found: error
+          retention-days: 2

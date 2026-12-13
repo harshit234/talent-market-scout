@@ -26,7 +26,9 @@ def reference(index: int, source: Source) -> str:
 
 def markdown(brief: MarketBrief) -> str:
     notes, rec, outlook = brief.run_notes, brief.recommendations, brief.hiring_outlook
-    origin = "Adzuna" if brief.mode == "live_adzuna" else "Synthetic example"
+    origin = "Synthetic example"
+    if brief.mode == "live_adzuna":
+        origin = "[The Adzuna API](https://www.adzuna.co.uk/)"
     stamp = brief.as_of[:10] if brief.as_of else "Date unavailable"
     scope = "Partial sample" if notes.partial else "Sample"
     sources = {s.source_id: reference(i, s) for i, s in enumerate(brief.sources, 1)}
