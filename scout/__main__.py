@@ -7,6 +7,8 @@ from pathlib import Path
 from .graph import build_graph
 from .interactive import display_metrics, session_command
 from .offline import OfflineSteps, analysis_fixture, sample
+from .render import export, markdown
+from .report import MarketBrief
 from .state import (
     Attempt,
     BatchResult,
@@ -82,6 +84,7 @@ class DemoReport(Record):
     metrics: MarketMetrics | None = None
     batches: dict[str, BatchResult] | None = None
     listings: list[Posting] | None = None
+    brief: MarketBrief | None = None
 
 
 def run_demo(demo: Demo) -> DemoReport:
@@ -107,6 +110,7 @@ def run_demo(demo: Demo) -> DemoReport:
         searches=state["attempts"],
         unique_fixture_ids=len(state["postings"]),
         notes=state["notes"],
+        brief=state["brief"],
         metrics=state["metrics"],
         batches=state["batches"] if state["metrics"] else None,
         listings=list(state["postings"].values()) if state["metrics"] else None,
@@ -119,6 +123,19 @@ def main() -> None:
         "Data Analyst, Austin, Texas",
         OfflineSteps(results=(analysis_fixture(),)),
         RunPolicy(analyse=True, target=10),
+    )
+    scenarios["brief"] = Demo(
+        "Data Analyst, Austin, Texas",
+        OfflineSteps(results=(analysis_fixture(),)),
+        RunPolicy(brief=True, target=10),
+    )
+    scenarios["brief-clarified"] = Demo(
+        AMBIGUOUS,
+        OfflineSteps(
+            results=(analysis_fixture("Data Engineer"),),
+            replies=(ReplySet(role="Data Engineer", location="Austin, Texas"),),
+        ),
+        RunPolicy(brief=True, target=10),
     )
     parser = argparse.ArgumentParser(
         prog="talent-scout",
@@ -155,7 +172,27 @@ def main() -> None:
         action="store_true",
         help="Analyse a new live sample, sending titles and snippets to Gemini.",
     )
+    parser.add_argument(
+        "--brief",
+        action="store_true",
+        help="Analyse a new live sample and build a verified brief. Includes --analyse.",
+    )
+    parser.add_argument(
+        "--export",
+        type=Path,
+        metavar="DIR",
+        help="Write brief.md and brief.json for a completed brief.",
+    )
     args = parser.parse_args()
+    if args.brief and (not args.live or args.request is None):
+        parser.error("--brief requires a new --live --request. Use --demo brief offline.")
+    if args.export and not (
+        args.brief
+        or args.demo in ("brief", "brief-clarified")
+        or args.show is not None
+        or args.resume is not None
+    ):
+        parser.error("--export needs a brief, a saved thread or a brief demo")
     if args.analyse and (not args.live or args.request is None):
         parser.error("--analyse requires a new --live --request. Use --demo analysis offline.")
     if args.live != (args.country is not None):
@@ -183,10 +220,18 @@ def main() -> None:
         )
         return
     report = run_demo(scenarios[args.demo or "clear"])
+    if report.brief and args.export:
+        try:
+            export(report.brief, args.export)
+        except OSError as exc:
+            parser.error(str(exc))
     if args.json:
-        print(report.model_dump_json(indent=2, exclude_none=True))
+        print(report.model_dump_json(indent=2, exclude_none=report.brief is None))
         return
 
+    if report.brief:
+        print(markdown(report.brief), end="")
+        return
     if report.metrics:
         print("OFFLINE ANALYSIS | Synthetic listings. No network calls.")
     else:

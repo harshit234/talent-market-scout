@@ -10,6 +10,7 @@ from filelock import Timeout
 
 from .graph import Steps
 from .offline import OfflineSteps, sample
+from .render import export, markdown
 from .sessions import SessionError, Sessions, Turn
 from .state import Frequency, MarketMetrics, RunPolicy
 
@@ -45,6 +46,9 @@ def display_metrics(metrics: MarketMetrics) -> None:
 
 def display(turn: Turn) -> None:
     print(f"Thread     {turn.thread_id}")
+    if turn.brief:
+        print(markdown(turn.brief), end="")
+        return
     print(f"Request    {turn.raw_request}")
     print(f"Status     {turn.status}")
     if turn.plan:
@@ -79,6 +83,8 @@ def display(turn: Turn) -> None:
         display_metrics(turn.metrics)
     elif turn.analysis_requested and turn.interrupt_id:
         print("Analysis   Gemini will receive listing titles and description excerpts.")
+        if turn.brief_requested:
+            print("Brief      Gemini can select verified highlights for the summary.")
     for note in turn.notes:
         print(f"Note       {note}")
 
@@ -106,7 +112,7 @@ def collect(turn: Turn) -> dict[str, object]:
     return reply
 
 
-def converse(sessions: Sessions, turn: Turn, database: Path) -> None:
+def converse(sessions: Sessions, turn: Turn, database: Path) -> Turn:
     flags = f" --live --country {turn.country}" if turn.country else ""
     if turn.country:
         print("LIVE SEARCH | Gemini selects queries. Adzuna supplies listings.")
@@ -122,7 +128,7 @@ def converse(sessions: Sessions, turn: Turn, database: Path) -> None:
                 f"Pending prompt saved. Unsubmitted text is discarded.\n"
                 f'python -m scout --resume {turn.thread_id}{flags} --db "{database}"'
             )
-            return
+            return turn
         except ValueError:
             print("Use whole numbers for the target and lookback.")
             continue
@@ -134,6 +140,7 @@ def converse(sessions: Sessions, turn: Turn, database: Path) -> None:
             print(f"Invalid reply. {exc}")
             continue
         display(turn)
+    return turn
 
 
 def session_command(parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
@@ -161,7 +168,9 @@ def session_command(parser: argparse.ArgumentParser, args: argparse.Namespace) -
             if args.request is not None:
                 turn = sessions.start(
                     args.request,
-                    policy=RunPolicy(review_required=args.review, analyse=args.analyse),
+                    policy=RunPolicy(
+                        review_required=args.review, analyse=args.analyse, brief=args.brief
+                    ),
                 )
             elif supplied:
                 payload = json.loads(args.reply)
@@ -181,6 +190,10 @@ def session_command(parser: argparse.ArgumentParser, args: argparse.Namespace) -
                 for q in turn.questions:
                     print(f"Question   {q.prompt}")
             else:
-                converse(sessions, turn, database)
+                turn = converse(sessions, turn, database)
+            if args.export and turn.brief:
+                export(turn.brief, args.export)
+            elif args.export and not turn.interrupt_id:
+                parser.error("No verified brief for this thread. No files written.")
     except (ValueError, OSError, sqlite3.Error, Timeout) as exc:
         parser.error(str(exc))

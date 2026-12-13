@@ -16,6 +16,7 @@ from pydantic import Field
 
 from .graph import Steps, Workflow, build_graph
 from .human import parse_answers, parse_review
+from .report import REPORT_TYPES, MarketBrief
 from .state import (
     Attempt,
     BatchResult,
@@ -62,6 +63,8 @@ class Turn(Record):
     notes: list[str]
     country: Market | None = Field(default=None, exclude_if=lambda v: v is None)
     analysis_requested: bool = Field(default=False, exclude_if=lambda v: not v)
+    brief_requested: bool = Field(default=False, exclude_if=lambda v: not v)
+    brief: MarketBrief | None = Field(default=None, exclude_if=lambda v: v is None)
     metrics: MarketMetrics | None = Field(default=None, exclude_if=lambda v: v is None)
     batches: dict[str, BatchResult] = Field(default_factory=dict, exclude_if=lambda v: not v)
     listings: list[Posting] | None = Field(default=None, exclude_if=lambda v: v is None)
@@ -94,6 +97,8 @@ def view(thread_id: str, snapshot: StateSnapshot) -> Turn:
         notes=state["notes"],
         country=state["policy"].country,
         analysis_requested=state["policy"].analyse,
+        brief_requested=state["policy"].brief,
+        brief=state["brief"],
         metrics=state["metrics"],
         batches=state["batches"],
         listings=list(state["postings"].values()) if state["policy"].country else None,
@@ -112,6 +117,7 @@ class Sessions:
         self.database.parent.mkdir(parents=True, exist_ok=True)
         serde = JsonPlusSerializer(
             allowed_msgpack_modules=[
+                *REPORT_TYPES,
                 HiringRequest,
                 Question,
                 ReplySet,
