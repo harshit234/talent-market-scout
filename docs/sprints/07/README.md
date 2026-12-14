@@ -88,4 +88,4 @@ Each case adds a duplicate ID, includes both Postgres and PostgreSQL and checks 
 
 The [browser smoke test](../../../tests/browser_smoke.py) also checks the recovery path and retention of the original partial report. The [workflow](../../../.github/workflows/sprint7-reliability.yml) separates offline checks from one limited live check. Repeating the live step uses provider quota.
 
-**Review gate.** Please review the recovery behaviour, evidence checks and measured limits. Sprint 8 remains pending and covers the final setup guide, two sample runs, write-up and demo.
+**Review gate.** Please review the recovery behaviour, evidence checks and measured limits. The approved [Sprint 8](../08/README.md) includes the final setup guide, two sample runs, write-up and demo.

@@ -1,6 +1,6 @@
-# Sprint 8 · Review the market brief
+# Sprint 8 · Market brief and demo
 
-**Ready for review · 14 December 2026**
+**Approved · 14 December 2026**
 
 [Download the walkthrough (2:23 MP4)](https://github.com/harshit234/talent-market-scout/raw/refs/heads/main/docs/sprints/08/walkthrough.mp4) · [Read the transcript](transcript.md) · [Open the one-page write-up](write-up.pdf) · [Inspect both live runs](../../../samples/README.md)
 
@@ -64,4 +64,4 @@ The [LangGraph workflow](../../../scout/graph.py) uses [conditional edges](../..
 | [Browser checks](../../../tests/browser_smoke.py) | Installed package opened outside the checkout. Checked widths of 320, 390, 768, 1024 and 1410 pixels and exercised the review and download flow. |
 | [Demo](walkthrough.mp4) and [technical note](write-up.pdf) | A 2 minute 23 second screen recording with English captions and a one-page PDF. |
 
-**Review checkpoint.** The public repository and local demo are ready for review. Render hosting is deferred. The next useful evaluation would label suspected reposts and missed skills by hand, then measure deduplication precision and skill recall.
+**Sprint 8 is approved.** Render hosting remains deferred. The next useful evaluation would label suspected reposts and missed skills by hand, then measure deduplication precision and skill recall.

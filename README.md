@@ -2,7 +2,7 @@
 
 Talent Market Scout turns a hiring request into a concise market brief. It searches Adzuna, removes duplicate ads and shows how many postings support each finding about demand, pay and skills. A bounded LangGraph workflow controls each step, including clarification, human review and the final hiring outlook.
 
-[Watch the walkthrough (MP4, 2:23)](https://github.com/harshit234/talent-market-scout/raw/refs/heads/main/docs/sprints/08/walkthrough.mp4) · [Transcript](docs/sprints/08/transcript.md) · [One-page write-up](docs/sprints/08/write-up.pdf) · [Sprint 8 review](docs/sprints/08/README.md)
+[Watch the walkthrough (MP4, 2:23)](https://github.com/harshit234/talent-market-scout/raw/refs/heads/main/docs/sprints/08/walkthrough.mp4) · [Transcript](docs/sprints/08/transcript.md) · [One-page write-up](docs/sprints/08/write-up.pdf) · [Sprint 8 · Approved](docs/sprints/08/README.md)
 
 ## Two real searches
 
@@ -191,8 +191,8 @@ The parser expects `role, location` and recognises a small set of ambiguous phra
 | 5 | Validated brief, evidence links, confidence labels and outlook | Approved |
 | 6 | Web interface, human input and report downloads | Approved |
 | 7 | Failure recovery, large samples and evidence checks | Approved |
-| 8 | Setup guide, two sample runs, write-up and demo | In review |
+| 8 | Setup guide, two sample runs, write-up and demo | Approved |
 
 Each sprint ends with a review of changes, verification results, limitations and the next milestone.
 
-[Review Sprint 8](docs/sprints/08/README.md) · [Sprint 7](docs/sprints/07/README.md) · [Sprint 6](docs/sprints/06/README.md) · [Sprint 5](docs/sprints/05/README.md) · [Sprint 4](docs/sprints/04/README.md) · [Sprint 3](docs/sprints/03/README.md) · [Sprint 2](docs/sprints/02/README.md) · [Sprint 1](docs/sprints/01/README.md) · [Architecture](docs/sprints/00/Talent_Market_Scout_Sprint_0.pdf)
+[Sprint 8](docs/sprints/08/README.md) · [Sprint 7](docs/sprints/07/README.md) · [Sprint 6](docs/sprints/06/README.md) · [Sprint 5](docs/sprints/05/README.md) · [Sprint 4](docs/sprints/04/README.md) · [Sprint 3](docs/sprints/03/README.md) · [Sprint 2](docs/sprints/02/README.md) · [Sprint 1](docs/sprints/01/README.md) · [Architecture](docs/sprints/00/Talent_Market_Scout_Sprint_0.pdf)
