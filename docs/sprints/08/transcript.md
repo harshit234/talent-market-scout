@@ -1,69 +1,69 @@
 # Talent Market Scout walkthrough
 
-[Download the 2 minute 48 second recording](https://github.com/harshit234/talent-market-scout/raw/refs/heads/main/docs/sprints/08/walkthrough.mp4) · [Open the one-page write-up](write-up.pdf)
+[Download the walkthrough (MP4, 2:23)](https://github.com/harshit234/talent-market-scout/raw/refs/heads/main/docs/sprints/08/walkthrough.mp4) · [Open the one-page write-up](write-up.pdf)
 
-The recording uses synthetic narration and embedded captions. London and Austin are saved [live runs](../../../samples/README.md). The dashboard demonstration uses a local database and synthetic listings. The source excerpts come from the [Python package](../../../scout).
+Harshit Gautam narrates this walkthrough. The text follows the edited English captions. The dashboard uses synthetic listings, and the [London and Austin samples](../../../samples/README.md) come from live searches. Follow along in the [source code](../../../scout).
 
-## 00:00 · The hiring decision
+## 00:00 · Talent Market Scout
 
-Could you defend a salary recommendation in a client meeting? Talent Market Scout lets you trace a number back to the jobs behind it.
+Hi, I’m Harshit. I built Talent Market Scout to help recruiters answer questions like this.
 
-## 00:08 · London · Live sample
+## 00:08 · London · Comparing salaries
 
-In London, fifty ads matched. Thirty disclosed pay, but only five had comparable annual figures. The median was sixty thousand pounds. The trainee and senior titles explain why the range needs a second look.
+What should we pay a data analyst in London? I found 50 ads, but only five had comparable pay. Their median was £60,000.
 
-## 00:20 · Typed state
+## 00:19 · LangGraph · Keeping the evidence
 
-The workflow runs as a LangGraph state machine. Each thread keeps the hiring request, the proposed plan, the search attempts and the evidence used in the brief.
+The catch? Those five include trainees and senior analysts. I keep the ads in LangGraph so you can check.
 
-## 00:30 · Conditional edges
+## 00:28 · Two decisions that guide the search
 
-Two decisions control the graph. Is the request clear? And do we have enough usable ads? Python sets the limits. The model can choose only within them.
+I designed the workflow around two questions. Is the request clear? Do we have enough evidence?
 
-## 00:40 · Austin · Offline demo
+## 00:35 · Offline demo · An ambiguous request
 
-Here is the local dashboard with synthetic postings. Watch what happens when I enter Engineer, Texas. The agent needs a discipline and a city before it can search.
+Here’s the offline demo. “Engineer, Texas” could mean a civil engineer in Dallas or a data engineer in Austin.
 
-## 00:50 · Pause before search
+## 00:44 · Pausing before search
 
-The ask node calls interrupt. The graph saves its place in SQLite. The questions are already in state, so replaying the node makes no provider call.
+Instead of guessing, the agent asks me. This line pauses the workflow, and SQLite saves my progress.
 
-## 00:59 · Clarify the request
+## 00:53 · Clarifying the role and location
 
-Even after a reload, the questions are still here. I choose Data Engineer in Austin, Texas. The plan opens with zero searches.
+Even after I refresh, both questions are still here. I’ll choose Data Engineer in Austin, Texas.
 
-## 01:08 · Resume safely
+## 01:01 · Checking the reply before resuming
 
-Resume checks the thread and the outstanding interrupt together. A stale reply cannot approve a different plan. The accepted reply continues the same conversation.
+The code checks which question I’m answering. An old browser tab can’t accidentally approve a new plan.
 
-## 01:18 · Human review
+## 01:10 · Editing the search plan
 
-I can change the plan before approval. Here I want seven days and seven postings. The wider fallback disappears. Approving runs the search within that shorter window.
+I’ll ask for seven ads from the last seven days. See how the wider search disappears.
 
-## 01:28 · Live search
+## 01:17 · Gemini and the Adzuna search tool
 
-For a live request, LangChain binds one search tool to Gemini. The first query uses the requested title. Later choices are checked against unused options before calling Adzuna.
+For a live search, Gemini chooses from the approved options. Python checks that choice before the LangChain tool calls Adzuna.
 
-## 01:39 · Evidence threshold
+## 01:27 · Limits on widening the search
 
-After each search, the graph counts unique ads. A small sample can trigger up to two expansions. A provider failure takes a separate path and preserves any usable evidence.
+If we’re short on ads, the graph can widen the search twice.
 
-## 01:50 · Austin · Live sample
+## 01:33 · Austin · Why the brief is partial
 
-Look at the real Austin run. The first window found seventeen ads. The wider window added just three. Thirteen repeats were removed. With twenty ads against a target of thirty, the brief is marked partial.
+In the live Austin run, I got 17 matches, then three more. That’s 20 against a target of 30. So the brief says “partial.”
 
-## 02:02 · Batch analysis
+## 01:45 · Counting skills once per ad
 
-The graph splits long inputs by row count and byte size. Two workers can process batches in parallel. Python checks skill mentions against the text, then counts each skill once per posting.
+I process the ads in small batches. Even if a job mentions SQL five times, I count it only once.
 
-## 02:14 · Check a finding
+## 01:54 · Inspecting the supporting ads
 
-Back in the demo, clicking a skill opens its supporting postings. The evidence view shows the matching text and the source identifiers, so a reviewer can inspect the claim.
+Back in the demo, I can click a skill and read the exact words from each ad that support it.
 
-## 02:25 · Report validation
+## 02:02 · Checking the report before export
 
-Before export, a Pydantic validator checks the claims against the source rows. Both downloads use that same verified report. A changed salary or unsupported finding fails validation.
+Before I export, Pydantic checks the finding against those records. If a salary figure doesn’t match, the app holds back the report.
 
-## 02:36 · Hand off the brief
+## 02:13 · Exporting the brief and interpreting the outlook
 
-I can download Markdown for a client or JSON for an audit. The hiring outlook measures employer activity. Candidate availability and time to hire still need independent evidence.
+I can export the brief and its evidence. The hiring outlook reflects employer activity. It can’t predict time to hire.

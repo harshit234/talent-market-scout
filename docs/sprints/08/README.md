@@ -2,7 +2,7 @@
 
 **Ready for review · 14 December 2026**
 
-[Download the walkthrough (2:48 MP4)](https://github.com/harshit234/talent-market-scout/raw/refs/heads/main/docs/sprints/08/walkthrough.mp4) · [Read the transcript](transcript.md) · [Open the one-page write-up](write-up.pdf) · [Inspect both live runs](../../../samples/README.md)
+[Download the walkthrough (2:23 MP4)](https://github.com/harshit234/talent-market-scout/raw/refs/heads/main/docs/sprints/08/walkthrough.mp4) · [Read the transcript](transcript.md) · [Open the one-page write-up](write-up.pdf) · [Inspect both live runs](../../../samples/README.md)
 
 The review starts with a practical question. Would you quote a salary range to the hiring manager? London has just enough evidence to suggest a provisional range. Austin needs a budget from the manager before publishing one.
 
@@ -11,7 +11,7 @@ The review starts with a practical question. Would you quote a salary range to t
 - Captured two searches with Gemini and [The Adzuna API](https://www.adzuna.co.uk/) on 13 December UTC. Each folder includes a readable brief, a structured report and the questions, answers and search history.
 - Added seniority, work mode and comparison currency to new live requests in the dashboard and CLI. The graph keeps these choices through clarification and plan review. A recovery request can carry them forward.
 - Added [offline verification](../../../.github/workflows/offline.yml) for every code or sample change on main. This checks both saved examples without using credentials and runs the installed dashboard from outside the checkout.
-- Updated the [setup instructions](../../../README.md#run-the-offline-demo) for Windows, macOS and Linux. The recording shows the local dashboard, source code and separate live snapshots. The narration is synthetic. Captions are embedded.
+- Updated the [setup instructions](../../../README.md#run-the-offline-demo) for Windows, macOS and Linux. Harshit Gautam narrates the walkthrough. Embedded captions and code highlights follow the local demo and the saved London and Austin searches.
 
 ## Review the two decisions
 
@@ -62,6 +62,6 @@ The [LangGraph workflow](../../../scout/graph.py) uses [conditional edges](../..
 | [Live capture](https://github.com/harshit234/talent-market-scout/actions/runs/49149941749) | Both requests completed, including the clarification pause and the partial result. |
 | [Offline CI](https://github.com/harshit234/talent-market-scout/actions/runs/49150650163) | 420 tests passed. Ruff lint and format checks and mypy passed. |
 | [Browser checks](../../../tests/browser_smoke.py) | Installed package opened outside the checkout. Checked widths of 320, 390, 768, 1024 and 1410 pixels and exercised the review and download flow. |
-| [Demo](walkthrough.mp4) and [technical note](write-up.pdf) | Captioned 1280 × 720 screen recording with audio and a one-page PDF. |
+| [Demo](walkthrough.mp4) and [technical note](write-up.pdf) | A 2 minute 23 second screen recording with English captions and a one-page PDF. |
 
 **Review checkpoint.** The public repository and local demo are ready for review. Render hosting is deferred. The next useful evaluation would label suspected reposts and missed skills by hand, then measure deduplication precision and skill recall.

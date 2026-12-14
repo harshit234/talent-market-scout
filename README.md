@@ -2,7 +2,7 @@
 
 Talent Market Scout turns a hiring request into a concise market brief. It searches Adzuna, removes duplicate ads and shows how many postings support each finding about demand, pay and skills. A bounded LangGraph workflow controls each step, including clarification, human review and the final hiring outlook.
 
-[Watch the walkthrough (MP4, 2:48)](https://github.com/harshit234/talent-market-scout/raw/refs/heads/main/docs/sprints/08/walkthrough.mp4) · [Transcript](docs/sprints/08/transcript.md) · [One-page write-up](docs/sprints/08/write-up.pdf) · [Sprint 8 review](docs/sprints/08/README.md)
+[Watch the walkthrough (MP4, 2:23)](https://github.com/harshit234/talent-market-scout/raw/refs/heads/main/docs/sprints/08/walkthrough.mp4) · [Transcript](docs/sprints/08/transcript.md) · [One-page write-up](docs/sprints/08/write-up.pdf) · [Sprint 8 review](docs/sprints/08/README.md)
 
 ## Two real searches
 
@@ -13,7 +13,7 @@ The [saved runs](samples/README.md) use [The Adzuna API](https://www.adzuna.co.u
 | Data Analyst, London | The graph searched immediately. Of 50 ads, 30 disclosed pay and only five supported the £60,000 annual median. The sample mixes trainee and senior roles. | [Markdown](samples/clear/brief.md) · [JSON](samples/clear/brief.json) · [Run](samples/clear/run.json) |
 | Engineer, Texas | Two questions resolved the scope to Data Engineer in Austin. A wider window added three ads to the initial 17. The brief marks the shortfall and withholds a salary band. | [Markdown](samples/clarified/brief.md) · [JSON](samples/clarified/brief.json) · [Run](samples/clarified/run.json) |
 
-Run the [offline dashboard](#run-the-offline-demo) to try a pause and resume with synthetic data. The recorded walkthrough uses this local dashboard, two saved live runs and code excerpts, with synthetic narration and captions. For a fresh search, [configure live mode](#create-a-live-brief).
+Run the [offline dashboard](#run-the-offline-demo) to try a pause and resume with synthetic data. In the captioned walkthrough, Harshit Gautam explains how the graph makes decisions using the local dashboard, code excerpts and two saved live searches. For a fresh search, [configure live mode](#create-a-live-brief).
 
 ![Talent Market Scout dashboard with a synthetic Data Analyst brief for Austin](docs/sprints/06/dashboard.jpg)
 
