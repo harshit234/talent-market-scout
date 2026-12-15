@@ -2,7 +2,7 @@
 
 **Approved · 14 December 2026**
 
-[Download the walkthrough (2:23 MP4)](https://github.com/harshit234/talent-market-scout/raw/refs/heads/main/docs/sprints/08/walkthrough.mp4) · [Read the transcript](transcript.md) · [Open the one-page write-up](write-up.pdf) · [Inspect both live runs](../../../samples/README.md)
+[Live demo on Render](https://talent-market-scout-1xrw.onrender.com) (sign-in required) · [Download the walkthrough (2:23 MP4)](https://github.com/harshit234/talent-market-scout/raw/refs/heads/main/docs/sprints/08/walkthrough.mp4) · [Read the transcript](transcript.md) · [Open the one-page write-up](write-up.pdf) · [Inspect both live runs](../../../samples/README.md)
 
 The review starts with a practical question. Would you quote a salary range to the hiring manager? London has just enough evidence to suggest a provisional range. Austin needs a budget from the manager before publishing one.
 
@@ -64,4 +64,4 @@ The [LangGraph workflow](../../../scout/graph.py) uses [conditional edges](../..
 | [Browser checks](../../../tests/browser_smoke.py) | Installed package opened outside the checkout. Checked widths of 320, 390, 768, 1024 and 1410 pixels and exercised the review and download flow. |
 | [Demo](walkthrough.mp4) and [technical note](write-up.pdf) | A 2 minute 23 second screen recording with English captions and a one-page PDF. |
 
-**Sprint 8 is approved.** Render hosting remains deferred. The next useful evaluation would label suspected reposts and missed skills by hand, then measure deduplication precision and skill recall.
+**Sprint 8 is approved.** The dashboard is live on Render and requires reviewer credentials. The next useful evaluation would label suspected reposts and missed skills by hand, then measure deduplication precision and skill recall.

@@ -2,7 +2,7 @@
 
 Talent Market Scout turns a hiring request into a concise market brief. It searches Adzuna, removes duplicate ads and shows how many postings support each finding about demand, pay and skills. A bounded LangGraph workflow controls each step, including clarification, human review and the final hiring outlook.
 
-[Watch the walkthrough (MP4, 2:23)](https://github.com/harshit234/talent-market-scout/raw/refs/heads/main/docs/sprints/08/walkthrough.mp4) · [Transcript](docs/sprints/08/transcript.md) · [One-page write-up](docs/sprints/08/write-up.pdf) · [Sprint 8 · Approved](docs/sprints/08/README.md)
+[Live demo on Render](https://talent-market-scout-1xrw.onrender.com) (sign-in required) · [Watch the walkthrough (MP4, 2:23)](https://github.com/harshit234/talent-market-scout/raw/refs/heads/main/docs/sprints/08/walkthrough.mp4) · [Transcript](docs/sprints/08/transcript.md) · [One-page write-up](docs/sprints/08/write-up.pdf) · [Sprint 8 · Approved](docs/sprints/08/README.md)
 
 ## Two real searches
 
